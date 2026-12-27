@@ -67,6 +67,7 @@
   },
   "git": "git version 2.43.0",
   "host": "spark-8f40",
+  "kernel_log": "evidence/kernel.log",
   "kernel_log_sha256": "247a1b4b4f8f534004996aadc877bc44d6f794c028af7f8fef9053b40faa5ec2",
   "local_replay_modules": [
     "Counts",
