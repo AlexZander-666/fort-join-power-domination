@@ -1,0 +1,5 @@
+labeled corpus, root witnesses, k queries, placements, failures 24 292 210 2392 49752
+malformed rejected 17 long bitstrings 4, deep guard 1100, full height 72 at recursion limit 60
+example.json {'size': 4, 'vertices': ['中心', '甲', '乙', '丙']}
+spider.json {'size': 4, 'vertices': ['x', 'y', 'u', 'v']}
+PASS

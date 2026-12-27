@@ -1,0 +1,564 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,top=27mm,bottom=29mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{microtype,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+ pdftitle={Fault-tolerant power domination on joins and P4-sparse graphs},
+ pdfauthor={Bowen Zuo and Xiaojuan Luo},
+ pdfsubject={Graph algorithms and combinatorial optimization},
+ pdfkeywords={power domination, fault tolerance, zero forcing forts, joins, P4-sparse graphs}}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Fault-tolerant power domination on joins and \(P_4\)-sparse graphs}
+\fancyhead[R]{\small B. Zuo and X. Luo}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\setlength{\parskip}{1.5pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\join}{\mathbin{\vee}}
+\newcommand{\un}{\mathbin{\dot{\cup}}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\capTwo}{\tau}
+\newcommand{\code}{\operatorname{code}}
+\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
+\newcommand{\opt}{\gamma_P^k}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Fault-tolerant power domination on joins\\[4pt]
+and \(P_4\)-sparse graphs\par}
+\vspace{12pt}
+{\large Bowen Zuo \quad and \quad Xiaojuan Luo\textsuperscript{*}\par}
+\vspace{4pt}
+{\small East China University of Science and Technology, Shanghai, China\par}
+{\small \href{mailto:blackwhitez246@gmail.com}{\texttt{blackwhitez246@gmail.com}}
+\qquad \href{mailto:luoxj@ecust.edu.cn}{\texttt{luoxj@ecust.edu.cn}}\par}
+{\small\textsuperscript{*}Corresponding author\par}
+\end{center}
+\begin{abstract}
+A placement of sensors is \(k\)-fault-tolerant if it power dominates the graph
+after any \(k\) or fewer sensors fail. We allow one sensor per vertex.
+For every placement we record its size and the minimum numbers of sensors
+in the closed neighborhoods of singleton and larger forts. These three
+numbers give an exact formula for every feasible placement size on the
+join of two arbitrary nonempty graphs, using a quadratic number of records
+per factor. We show that the same records suffice on a \(P_4\)-sparse
+decomposition tree. The key step counts the simultaneous memberships of
+each matched pair in a placement and a fort, and treats the head of a
+spider according to the number of clique vertices in the fort.
+Given the tree and an \(L\)-bit budget \(k\), the algorithm returns a
+minimum placement or reports infeasibility in
+\(O(L+N^{18}\log^2 N)\) bit time and \(O(N^3\log N)\) working bits
+on a random-access machine, where \(N=|V|+2\).
+The tables are independent of the failure budget.
+\end{abstract}
+
+\section{Problem and results}\label{sec:intro}
+All graphs are finite, simple and undirected. Write \(N_G(v)\) for the
+neighbors of \(v\) and \(N_G[X]=X\cup\bigcup_{v\in X} N_G(v)\).
+Starting from \(X\), first observe \(N_G[X]\). An observed vertex with
+exactly one unobserved neighbor can then observe that neighbor. Repeat
+until no further step is possible. We call \(X\) a \emph{power dominating
+set} if this process observes every vertex.
+
+A placement is a set \(D\subseteq V(G)\). If the sensors at \(U\subseteq D\)
+fail, all vertices and edges remain in place and the starting set becomes
+\(D\setminus U\). For a nonnegative integer \(k\), the placement is
+\emph{feasible} if \(D\setminus U\) power dominates \(G\) for every
+\(U\subseteq D\) with \(|U|\le k\). Following
+Digrazia, Lucci and Tolomei~\cite[Definition~2.2]{DLT}, we minimize
+\(|D|\) over feasible placements. Write \(\opt(G)\) for this minimum,
+taking the value \(\infty\) if no such placement exists.
+
+The closing questions in \cite[Section~6]{DLT} concern joins for larger
+failure budgets and explicit algorithms on cographs and \(P_4\)-sparse
+graphs. For vertex-disjoint graphs \(A,B\), their \emph{join} \(A\join B\)
+adds every cross-edge to their disjoint union \(A\un B\). A graph is
+\(P_4\)-sparse if each set of five vertices contains at most one four-vertex
+subset inducing a path. We use the tree representation of Jamison and
+Olariu~\cite{JO} in the form of \cite[Section~5]{DLT}, with singleton
+leaves, binary disjoint unions and joins of nonempty graphs, and
+spider nodes as specified in Section~\ref{sec:spider}. The
+input supplies a valid tree, including the pairings at spider nodes.
+The case of a cotree, with no spider nodes, covers cographs.
+
+\paragraph{Previous results.}
+Digrazia, Lucci and Tolomei established the fort criterion for this
+problem and described the forts of a join
+\cite[Proposition~3.1 and Lemma~4.1]{DLT}. They treated stars and the
+addition of a universal vertex \cite[Proposition~4.16 and Theorem~4.20]{DLT},
+and gave explicit results for \(k=0,1\) on joins and \(P_4\)-sparse graphs,
+including a linear-time tree algorithm
+\cite[Theorems~4.21 and~4.24, Lemma~5.5 and Theorem~5.8]{DLT}.
+Their logical formulation \cite[Proposition~3.11]{DLT} gives linear time
+for each fixed \(k\) on a supplied bounded-width clique-width expression.
+The formula grows with \(k\).
+
+There is also a computational precedent for keeping the adversary's
+minima together for one placement. The cactus algorithm in
+\texttt{cactus-fort-profiles}~\cite{cactus} stores a boundary sensor mask
+and a full vector of fort costs, with a trace for the installation.
+Here the two fort classes are determined by cardinality, and the
+operations are disjoint union, join and spider composition. In particular,
+at a spider the head contributes both a placement record and information
+about the graph itself.
+
+\paragraph{Results.}
+Theorem~\ref{thm:join} gives a factor formula for each feasible size
+on any join. In this statement a factor table may be expensive to build.
+Theorem~\ref{thm:tree} gives a single polynomial bound, uniform in the
+binary input \(k\), for constructing the tables and recovering a minimum
+placement from a supplied decomposition. We make no assumption about a
+preferred location for sensors in a spider. The exponent in our bound
+comes from direct enumeration of a fixed number of counts.
+
+\section{The two fort minima}\label{sec:fort}
+A \emph{fort} is a nonempty set \(F\) such that
+\(\lvert N_G(v)\cap F\rvert\ne 1\) for every \(v\notin F\).
+For a fixed placement \(D\), put
+\[
+   \cost_D(F)=|D\cap N_G[F]|.
+\]
+We recall the criterion of Smith and Hicks~\cite{SH} and its
+fault-tolerant extension \cite[Propositions~2.1 and~3.1]{DLT},
+making the order of propagation explicit.
+
+\begin{lemma}\label{lem:fort}
+For any \(U\subseteq D\), propagation from \(D\setminus U\) fails
+if and only if some fort \(F\) satisfies \(D\cap N_G[F]\subseteq U\).
+For a nonempty graph the fewest failures that can prevent power
+domination equal \(\min_F\cost_D(F)\), over all forts.
+\end{lemma}
+\begin{proof}
+Set \(X=D\setminus U\). Symmetry of adjacency gives
+\(N_G[X]\cap F=\varnothing\) exactly when \(X\cap N_G[F]=\varnothing\).
+A fort missed at the initial step stays unobserved. The first force
+into it would come from an outside vertex having precisely one neighbor
+in the fort. Conversely, every maximal sequence terminates because each
+force adds a new vertex. If the final unobserved set is nonempty, it is
+a fort missed at the initial step. In fact the final unobserved set is
+the union of all such missed forts, regardless of the order of forces.
+The same argument applies when all available forces act in parallel.
+For each fort one can fail exactly the sensors in \(D\cap N_G[F]\).
+Every failure of propagation requires removing all these sensors for
+some fort. The whole vertex set is a fort when the graph is nonempty,
+so the minimum exists.
+\end{proof}
+
+Write \(\capTwo(j)=\min(2,j)\). We use \(\min\varnothing=\infty\),
+\(x+\infty=\infty+x=\infty\), and order \(\infty\) above every integer.
+Define the record and the table by
+\begin{align}
+ \rho_G(D)&=(d,a,b),\qquad d=|D|, \nonumber\\[-2pt]
+ a&=\min_{\substack{F\ \mathrm{fort}\\ |F|=1}}\cost_D(F),
+ & b&=\min_{\substack{F\ \mathrm{fort}\\ |F|\ge 2}}\cost_D(F),
+ \label{eq:record}\\
+ \T(G)&=\{\rho_G(D)\mid D\subseteq V(G)\}. \nonumber
+\end{align}
+The minimizing forts can differ. The placement \(D\) must be the same
+in both minima. In \(K_1\un K_2\) the only size-one records are
+\((1,1,0)\) and \((1,0,1)\). Taking the better value in each coordinate
+would invent \((1,1,1)\).
+
+A singleton is a fort exactly when its vertex is isolated. Thus
+\(a\in\{0,1,\infty\}\) and \(b\in\{0,\ldots,d,\infty\}\). A graph
+of order \(m\) has at most \(3(m+1)(m+2)\) records. Zero is an
+attained cost, whereas \(\infty\) denotes an absent class. In particular,
+\[
+ \T(\varnothing)=\{(0,\infty,\infty)\},\qquad
+ \T(K_1)=\{(0,0,\infty),(1,1,\infty)\}.
+\]
+The empty graph occurs only as a possible spider head. Every table
+retains the record of the empty placement. By Lemma~\ref{lem:fort},
+feasibility at the root is equivalent to \(\min(a,b)>k\).
+On a nonempty graph \(\min(a,b)\le d\), which accounts for the
+possibility of losing every installed sensor.
+
+\section{Binary composition}\label{sec:binary}
+Fix nonempty factors \(A,B\) with disjoint vertex sets and placements
+\(D_A,D_B\) having respective records \((d,a,b)\) and \((e,c,f)\).
+Let \(D=D_A\cup D_B\).
+
+\begin{lemma}\label{lem:binary}
+The two parent records are
+\begin{align}
+ \rho_{A\un B}(D)&=(d+e,\ \min(a,c),\ \min(b,f,a+c)),\label{eq:union}\\
+ \rho_{A\join B}(D)&=(d+e,\ \infty,\ \min(d+e,b+e,f+d)).\label{eq:join}
+\end{align}
+\end{lemma}
+\begin{proof}
+In a disjoint union, each nonempty section of a fort is a fort of
+its factor, and any such sections combine to a fort. Costs add across
+factors. Singleton forts lie on one side. For a larger fort with at
+least two vertices on one side, dropping the other section preserves
+a larger fort and cannot increase its cost. The remaining possibility
+is one singleton fort on each side, of minimum combined cost \(a+c\).
+Every finite term is attained. For example, placing a sensor at each
+of two isolated vertices gives \((2,1,2)\) by the last term.
+
+For the join we recall the cases of \cite[Lemma~4.1]{DLT}.
+There is no isolated vertex. If \(F\subseteq V(A)\) is nonempty,
+every vertex of \(B\) has exactly \(|F|\) neighbors in \(F\).
+Hence \(F\) is a fort of the join exactly when it is a fort of \(A\)
+of size at least two. Its closed neighborhood gains all of \(B\), so
+this case contributes \(b+e\). Interchanging factors gives \(f+d\).
+
+If \(F\) meets both sides, write \(F_A,F_B\) for its sections. For
+each vertex in \(A\setminus F_A\), the outside contribution to the
+neighbor count is \(|F_B|\). If this is one, the vertex needs a
+neighbor in \(F_A\). If it is at least two, there is no further
+condition. Thus one needs \(N_A[F_A]=V(A)\) or \(|F_B|\ge2\),
+and the corresponding condition on \(B\). Every mixed fort has the
+entire graph as its closed neighborhood, and the entire graph is
+itself a mixed fort. Its contribution is \(d+e\).
+\end{proof}
+
+\begin{theorem}[Factor formula]\label{thm:join}
+For every \(k\ge0\), the set of feasible cardinalities on \(A\join B\) is
+\[
+ \left\{ d+e\ \middle|\
+ \begin{array}{l}
+ (d,a,b)\in\T(A),\quad (e,c,f)\in\T(B),\\
+ d+e>k,\quad b+e>k,\quad f+d>k
+ \end{array}\right\}.
+\]
+Its minimum is \(\opt(A\join B)\). Given one realizing placement per
+factor record, a minimizing pair gives an optimal placement by union.
+\end{theorem}
+\begin{proof}
+Restrict a feasible placement to the two factors. Its two records
+satisfy all three inequalities by Lemma~\ref{lem:fort} and
+\eqref{eq:join}. Conversely, choose any realizations of two records
+that satisfy the inequalities. Their union has exactly the record
+in \eqref{eq:join}, hence is feasible and has size \(d+e\).
+\end{proof}
+
+One can form the two tables separately by enumerating placements and
+forts within each factor. Explicit witnesses cost at most \(m\) bits
+per record in a factor of order \(m\). This gives polynomial-length
+factor data for arbitrary graphs. When one factor has order at least
+two, the total-size test is redundant, as in
+\cite[Proposition~4.2]{DLT}. The full vertex set of that factor is a
+larger fort, so one of the other tests already implies the total-size
+test. Keeping it covers \(K_1\join K_1\), where only the mixed case
+exists.
+
+\section{The spider transition}\label{sec:spider}
+A spider has an independent set \(S=\{s_1,\ldots,s_t\}\), a clique
+\(K=\{v_1,\ldots,v_t\}\), and a possibly empty induced graph \(H\),
+its \emph{head}, where \(t\ge2\). Every head vertex is adjacent to
+all of \(K\) and none of \(S\). In a thin spider \(N(s_i)=\{v_i\}\).
+In a thick spider \(N(s_i)=K\setminus\{v_i\}\).
+Write \(m=|V(H)|\). Let \(u\) be true if \(H\) has a vertex adjacent
+to every other head vertex. It is false for \(m=0\) and true for
+\(m=1\). We obtain \(u\) from the actual head graph.
+
+\subsection{Fixing the placement}
+Take a head record \((h,a_H,b_H)\) realized by \(D_H\). Give each pair
+\((s_i,v_i)\) a type \(\alpha=(r,s)\in\{0,1\}^2\) recording membership
+of the two vertices in \(D\), in that order. Let \(n_\alpha\) be the
+number of pairs of that type. We enumerate the nonnegative counts
+with \(\sum_\alpha n_\alpha=t\). The resulting size is
+\[
+                d=h+\sum_{\alpha=(r,s)} n_\alpha(r+s).
+\]
+Fix any assignment of the specified types to the named pairs and
+keep this placement throughout the minimization.
+
+For a proposed fort \(F\), the second type \(\beta=(p,q)\in\{0,1\}^2\)
+records membership of the same two vertices in \(F\). Let
+\(M_{\alpha\beta}\) count the pairs with both indicated types.
+Enumerate all nonnegative integer \(4\times4\) matrices with
+\(\sum_\beta M_{\alpha\beta}=n_\alpha\), and set
+\[
+ x=\sum_{\alpha,\beta}M_{\alpha\beta}p,\qquad
+ y=\sum_{\alpha,\beta}M_{\alpha\beta}q,\qquad
+ z=\capTwo(|B|),\qquad B=F\cap V(H).
+\]
+Thus \(x\) and \(y\) are the exact numbers of feet and clique vertices
+in \(F\). For each matrix try \(z=0,1,2\). Discard \(x+y+z=0\).
+The parent fort class is \(\capTwo(x+y+z)\).
+
+\subsection{Conditions in the head}
+For given \(y,z\), let \(C(y,z)\) be the least head contribution
+\(|D_H\cap N_G[F]|\) subject to the fort tests at vertices of
+\(V(H)\setminus B\) and the required size class of \(B\). The
+following table uses \(\infty\) whenever a displayed condition fails.
+\begin{equation}\label{eq:head}
+\begin{array}{c@{\quad}ccc}
+ \toprule
+ & z=0 & z=1 & z=2\\
+ \midrule
+ y=0 & 0 & a_H & b_H\\
+ y=1 & h\ (m=0) & h\ (u) & h\ (m\ge 2)\\
+ y\ge2 & h & h\ (m\ge 1) & h\ (m\ge 2)\\
+ \bottomrule
+\end{array}
+\end{equation}
+Indeed, a vertex \(w\in V(H)\setminus B\) has exactly
+\(y+|N_H(w)\cap B|\) neighbors in \(F\). When \(y=0\), the empty
+choice costs zero, and a nonempty choice must be a fort of \(H\).
+In this case \(N_G[F]\cap V(H)=N_H[B]\), which gives the first row.
+
+When \(y>0\), all head sensors contribute, so it remains to decide
+existence. When \(y=1\), each vertex outside \(B\) in the head needs
+at least one neighbor in \(B\). Equivalently \(N_H[B]=V(H)\).
+The empty choice works only for an empty head. A singleton works
+precisely when \(u\) holds. For the last class, \(m\ge2\) is necessary
+and choosing \(B=V(H)\) suffices. Finally, \(y\ge2\) makes all head
+tests automatic, giving exactly the size restrictions in the last
+row. As a check on the middle row, a singleton in a head of two
+isolated vertices is a fort and fails to dominate the head. In a
+two-vertex complete head a singleton dominates and fails the fort test.
+
+\subsection{Tests and costs on the pairs}
+For every occupied cell \((\alpha,\beta)=((r,s),(p,q))\), use
+\begin{equation}\label{eq:pairs}
+\begin{array}{c@{\quad}cc}
+ \toprule
+ & P & Q\\
+ \midrule
+ \text{thin} & q & (y-q)+z+p\\
+ \text{thick} & y-q & (y-q)+z+(x-p)\\
+ \bottomrule
+\end{array}
+\end{equation}
+Here \(P\) counts the foot's neighbors in \(F\). For the clique vertex
+there are \(y-q\) other clique vertices in \(F\), all \(|B|\) head
+vertices of \(F\), and either the matching foot if present or all
+present feet except its match. Thus \(Q\) gives the same tests for
+zero and one as the exact count. Replacing \(|B|\) by \(z\) is safe
+because the other summands are nonnegative. The subtractions in
+\eqref{eq:pairs} use the exact \(x,y\). For instance, in the thick
+case with \(y=3\) and \(q=1\), the foot has two neighbors in \(F\).
+Capping \(y\) at two before subtraction would give one.
+
+Discard the trial if \(C(y,z)=\infty\) or if any occupied cell satisfies
+\[
+              (p=0\ \text{and}\ P=1)
+          \qquad\text{or}\qquad
+              (q=0\ \text{and}\ Q=1).
+\]
+For a remaining trial the cost is
+\begin{equation}\label{eq:score}
+ C(y,z)+
+ \sum_{M_{\alpha\beta}>0} M_{\alpha\beta}
+ \left(r\,\ind{p=1\ \text{or}\ P>0}
+       +s\,\ind{q=1\ \text{or}\ Q>0}\right).
+\end{equation}
+The indicators express closed-neighborhood membership, including
+each vertex of \(F\) itself. Minimize \eqref{eq:score} separately over
+parent classes one and two, keeping \(\infty\) for an empty class.
+
+\begin{lemma}\label{lem:spider}
+For every realization of the chosen head record and the given pair
+counts, these two minima are exactly \(a,b\) in \eqref{eq:record}.
+\end{lemma}
+\begin{proof}
+Fix such a placement. Each actual fort determines a matrix with the
+required row sums and a head class. The neighbor counts prove that
+this trial passes the tests. Its pair contribution is exact, and its
+minimum head contribution is at most the actual one. Hence each
+computed minimum is at most the true minimum in its class.
+
+Conversely, take any surviving trial. In each row \(\alpha\), partition
+the actual \(n_\alpha\) named pairs of that placement into four groups
+of the prescribed cell sizes. Assign the two fort bits \(\beta\) to
+each pair in its group. This realizes the required \(x,y\). For \(y=0\)
+choose the empty head set if \(z=0\), and otherwise take a minimizing
+head fort for this particular \(D_H\). A finite entry in
+\eqref{eq:head} guarantees such a witness. For \(y=1\) choose the
+empty set, a universal vertex or the entire head according to the
+three columns and their conditions. For \(y\ge2\) any set of the
+specified class suffices. These choices satisfy every head test, and
+the pair tests depend on \(B\) only through \(z\). The resulting set
+is a nonempty fort of the specified class with cost exactly
+\eqref{eq:score}. This proves the reverse inequality and covers absent
+classes as well.
+\end{proof}
+
+The proof permits a different head fort for different trials while the
+head placement stays fixed. In particular, replacing the stored
+realization of a head record by any other realization in the same
+graph preserves the result. If the head graph itself changes, the
+argument uses its order and universal-vertex flag as well as the
+chosen record.
+
+For example, take a thick spider with three pairs and an empty head.
+For \(D=\{s_1\}\), the set \(F=\{s_2,s_3,v_1\}\) has \(y=1\) and
+\(z=0\). The outside vertices \(s_1,v_2,v_3\) have, respectively,
+zero, two and two neighbors in \(F\). Thus \(F\) is a fort of cost
+zero. This illustrates why the empty head choice in the middle row
+of \eqref{eq:head} matters.
+
+\section{Optimization and bit complexity}\label{sec:tree}
+\begin{theorem}\label{thm:tree}
+Let \(G\) be a nonempty \(P_4\)-sparse graph of order \(n\) with a valid
+decomposition tree. Put \(N=n+2\) and \(w=\lceil\log_2 N\rceil\).
+Given an \(L\)-bit nonnegative failure budget, a deterministic algorithm
+returns an optimal placement in the original labeling and its size,
+or determines infeasibility. For the indexed input described below, its bounds on a
+random-access machine are
+\[
+   O(L+N^{18}w^2)\ \text{bit steps}
+   \qquad\text{and}\qquad O(N^3w)\ \text{working bits}.
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Tables and witnesses.}
+Process the tree in postorder, starting with the empty-head and
+singleton tables of Section~\ref{sec:fort}. At a binary node enumerate
+the Cartesian product of the two child tables and apply
+Lemma~\ref{lem:binary}. At a spider enumerate every head record and
+every quadruple of placement counts. Compute the record by
+Lemma~\ref{lem:spider}. Keep one trace per distinct record. Store a selection bit at a leaf,
+both child keys at a binary node, or the head key and the four
+counts at a spider. The tables are independent of \(k\).
+
+Inductively, every placement's record occurs in the table, and every
+stored trace recovers a placement having its entire record. These
+claims hold at the base cases. Restrict any placement to
+the children and, at a spider, count its pair types. By induction
+these inputs occur and the transition lemmas give the original record. For recovery,
+take the union of the recovered child placements at a binary node.
+At a spider, recover the head placement and assign consecutive groups
+of the listed pairs the types \(00,10,01,11\) in that order, using the
+four recorded lengths. Their sum is \(t\), so every pair receives
+exactly one type. Lemma~\ref{lem:spider} applies to these very pairs
+and this recovered head, even when the head contains further spiders.
+This proves both claims. Identical keys can keep any of their traces,
+including the last one written. Ties need not recover identical sets.
+
+At the root select a record of minimum \(d\) among those with
+\(\min(a,b)>k\). If none exists, coverage and Lemma~\ref{lem:fort}
+give infeasibility. Otherwise trace recovery and the same lemma give
+a feasible placement of size \(d\). Any smaller feasible placement
+would supply a smaller admissible key, proving optimality.
+
+\emph{Indexing and graph construction.}
+Vertices may be relabeled by any bijection preserving and reflecting
+adjacency. Such a bijection transports closed neighborhoods, forts,
+failures and propagation steps, hence also records and optimal sets.
+Use consecutive node and vertex indices, an explicit
+bijection table to the original vertex indices and, per spider, a
+pairing list and a thin or thick bit. Fields have \(O(w)\) bits.
+Conversion and I/O for additional unbounded names cost extra.
+
+Count the paired vertices as leaves. Every internal node then has at
+least two children, so there are at most \(2n-1\) nonempty nodes.
+Even one additional empty-head entry per spider gives \(O(N)\) nodes.
+At each node concatenate child vertex lists, recording local
+indices, roles and pair numbers. Build a separate adjacency matrix by
+copying internal entries from the children and setting cross-entries
+by the node operation, including the clique, matching and head rules
+at a spider. Scan this matrix for a row with all off-diagonal entries
+one to obtain the universal-vertex flag. Both passes cost \(O(N^2)\)
+word operations per node. Keeping all matrices until termination
+uses \(O(N^3)\) words.
+
+\emph{Table storage.}
+Encode \(\infty\) as zero and a finite cost \(i\) as \(i+1\).
+At a node of order \(j\) the direct
+address \((3d+\code(a))(j+2)+\code(b)\) is injective and lies
+in \(0,\ldots,3(j+1)(j+2)-1\). Initialize occupancy flags and a linked
+list of active addresses. Link an address only on first insertion.
+Later writes may replace the trace, preserving the links. This takes
+constant work per insertion and constant words per slot, hence
+\(O(N^3)\) words in total. Scan the active list at the root.
+Recovery visits at most one key per node and assigns each vertex
+once, taking \(O(N)\) word operations including relabeling.
+
+\emph{Enumeration.}
+There are \(O(N^4)\) pairs of keys at a binary node. A spider has
+\(O(N^2)\) head keys. For each key, enumerate the first three placement
+counts from \(0\) to \(t\), reject sums above \(t\) and complete the
+fourth by subtraction. This costs \(O(N^3)\) trials. For fixed counts
+use twelve counters from \(0\) to \(t\), three in each row of \(M\).
+Reject a row sum above its prescribed total and fill its fourth cell
+by subtraction. Every legal matrix occurs once, and even rejected
+tuples are included in the bound \((t+1)^{12}\). For each legal matrix
+scan the three head classes and the sixteen cells, updating only
+two running minima. The matrix, counters, head test and accumulators
+use a constant number of words. No list of trials is stored.
+The cost per spider is therefore \(O(N^{2+3+12})=O(N^{17})\)
+word operations. Summing over the tree, including all preprocessing,
+table initialization and recovery, gives \(O(N^{18})\) operations.
+The traversal stack, input indices and output fit within the stated
+\(O(N^3)\) words.
+
+\emph{Bit charges.}
+Read \(k\) most significant bit first. Skip leading zeros and maintain
+the prefix value capped at \(n\), updating a value \(v\) on bit
+\(\epsilon\) by \(\min(n,2v+\epsilon)\). Once saturated, simply consume
+the remaining bits. A positive unsaturated prefix at least doubles
+on appending a bit, so only \(O(w)\) updates require arithmetic on
+\(O(w)\) bits. Parsing costs \(O(L+w^2)\) bit steps and \(O(w)\)
+working bits. If \(k\ge n\), the algorithm may report infeasibility
+before building any tables.
+
+All remaining counts, costs, products and addresses are bounded by
+fixed powers of \(N\). Each word has \(O(w)\) bits. Charging for address
+and data bits on random access and using schoolbook multiplication,
+each word operation costs \(O(w^2)\) bit steps. Combining these bounds
+proves the theorem.
+\end{proof}
+
+With a separate sequential input for \(k\), a multitape machine can
+also simulate each indexed operation by scanning the fixed-width work
+records and comparing addresses. Each operation then costs at most
+\(O(N^3w^2)\) bit steps, giving \(O(L+N^{21}w^2)\) time.
+
+\small
+\medskip\noindent\textbf{Formalization.}
+The Lean development models propagation, fort costs,
+transitions, recovery, relabeling and loop charges. Its scope excludes
+compilers, language runtimes and hardware timings.
+
+\medskip\noindent\textbf{Author contributions.}
+Bowen Zuo discussed solution strategies with GPT and coordinated the
+research. Xiaojuan Luo supervised the overall research direction.
+Both authors take responsibility for the manuscript.
+
+\medskip\noindent\textbf{AI assistance.}
+Bowen Zuo provided the ideas, decisions and methods. AI was
+responsible for coding and related work.
+
+\begin{thebibliography}{9}
+\small\raggedright
+\bibitem{DLT}
+J. Digrazia, M. Lucci and P. Tolomei.
+\emph{Structural characterizations and algorithmic results for the
+fault-tolerant power dominating set problem}.
+\href{https://arxiv.org/abs/2612.39908v1}{arXiv:2612.39908v1}
+(2026).
+
+\bibitem{JO}
+B. Jamison and S. Olariu.
+\emph{A tree representation for \(P_4\)-sparse graphs}.
+\href{https://doi.org/10.1016/0166-218X(92)90036-A}{Discrete Applied Mathematics
+\textbf{35} (1992), 115--129}.
+
+\bibitem{cactus}
+\texttt{mgalazka84}.
+\emph{cactus-fort-profiles}, \texttt{fort\_profiles.py},
+especially \texttt{Table} and \texttt{FortDP.combine}.
+GitHub, 18 October 2026.\\
+\href{https://github.com/mgalazka84/cactus-fort-profiles/blob/494de1ae30e110c3748c8755677697002c6af098/fort_profiles.py}{Commit \texttt{494de1ae30e110c3748c8755677697002c6af098}}.
+
+\bibitem{SH}
+L. A. Smith and I. V. Hicks.
+\emph{New computational approaches for the power dominating set
+problem: Set covering and the neighborhoods of zero forcing forts}.
+\href{https://doi.org/10.1002/net.22056}{Networks \textbf{79} (2022), 202--219}.
+\end{thebibliography}
+\end{document}

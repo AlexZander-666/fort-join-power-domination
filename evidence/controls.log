@@ -1,0 +1,8 @@
+K1+K2 d=1 joint [(1, 0, 1), (1, 1, 0)] infeasible splice (1, 1, 1)
+K2 false one-sided singleton, outside degree=1
+head u y=1,z=1,D_H=B={0} None vs ordinary-fort 1
+head j y=1,z=1,D_H=B={0} 1 vs ordinary-fort None
+thick t=3, all clique in F: correct P 2 premature cap 1
+thick t=3 empty head y=1 mutation: differing D 56 first (1, (1, None, 0), (1, None, 1)) F={1,2,3}, N[F]={1,2,3,4,5}, closure={0,4,5}
+nested recovered solve checks 14/14
+PASS

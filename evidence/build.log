@@ -1,0 +1,187 @@
+2026-12-27T12:09:20.505+00:00 clean split fresh-4vh_a9rv
+2026-12-27T12:09:20.506+00:00 source Counts.lean ee6ed3c5d95b437c0a342dd7acecce2e969567b283a61cfd5e70b4d5ebf01794 24 theorems
+2026-12-27T12:09:20.506+00:00 source Forcing.lean 1844048e5eeb487e8ab2a6581e30b4997741e646cfaa0f516d49909a5a95a0e9 12 theorems
+2026-12-27T12:09:20.507+00:00 source AllOrders.lean 1110f63d14610721768e78c106db188e8e699402d572ae806802e8e9f2d0cdc5 7 theorems
+2026-12-27T12:09:20.507+00:00 source Profile.lean 9cce0a896cfa68dd0451f4c60cdb0f878b64c55d9111f0b992355b9441cd1c00 12 theorems
+2026-12-27T12:09:20.507+00:00 source Parts.lean 891b0901f5bc1c45557c99cc3ff7cba80d6f2f728046ff964a03ecc969bea247 23 theorems
+2026-12-27T12:09:20.507+00:00 source Binary.lean 9f9d62b3e0a851f52b7ea1f6ca19d7026fa1c365ad4b7205be9e9663750b689a 15 theorems
+2026-12-27T12:09:20.507+00:00 source Head.lean 2e39234e64ad8fcc94faa1bd4eb9ec012f29ac8517a063aa3ec7f3dc067fa281 10 theorems
+2026-12-27T12:09:20.508+00:00 source SpiderGraph.lean 764b1b4b83a98e0de5e4fb858d320585be3b5a51bd2c0e726bb29b29d7d978d5 13 theorems
+2026-12-27T12:09:20.508+00:00 source Cells.lean d0594b406065cc18703f4364da8f8417ac010ed55bc3289a72d65ce46d6f17d4 10 theorems
+2026-12-27T12:09:20.508+00:00 source Tables.lean f395bb37adece2f2a0a1467bafbb631b405350028df4d1a97473c74b3c07e8a2 5 theorems
+2026-12-27T12:09:20.508+00:00 source Tree.lean 11dd3d9a108bbe992c70f54486af9fb52a14d0639e831502ff24e66f4ce71152 4 theorems
+2026-12-27T12:09:20.509+00:00 source Relabel.lean ea5f610f80834a8ce7fdbbc7d1e6bea5b97ca734e8f9fa8cc74526ae5e14037a 9 theorems
+2026-12-27T12:09:20.509+00:00 source Enumeration.lean aa2fcc5da4bafeceb01a73e92cbe5bc14d7c77ee301a9e0cc61ee614f7c56989 13 theorems
+2026-12-27T12:09:20.509+00:00 source FiniteTest.lean c41b3b6dda657804ef282990679c8d7d87825e5e9a825b47b3dcac6a26792dfd 5 theorems
+2026-12-27T12:09:20.509+00:00 source Numeric.lean 293392a51fe6201a9cb8fc5c90f9fd009a40cbeb4d021bad4aa6fbb8fdea336b 22 theorems
+2026-12-27T12:09:20.509+00:00 source Paint.lean e175a628eb50daa633c20e939e7d5c8d7a5ea48d7c054d510134cdbda486f942 5 theorems
+2026-12-27T12:09:20.510+00:00 source Program.lean 05cdf9559ef4d70790bba691e61b5805f3c7f87b0fd2759c592814d119e074cc 10 theorems
+2026-12-27T12:09:20.510+00:00 source JoinFormula.lean f9918324bd00278c4d5ce2002c4ac7d187691cd34f746182b8959dc5cbfb0c69 2 theorems
+2026-12-27T12:09:20.510+00:00 source Work.lean d5e40406674c0915d1eda553c92262ba48030057bb530cdc6e018fa7df52edf1 23 theorems
+2026-12-27T12:09:20.510+00:00 source BitsInput.lean af12dfb12e5248cd22dfb543820ed483b91fce2fd4e64ac028c27967e0967c25 13 theorems
+2026-12-27T12:09:20.510+00:00 source Bounds.lean 19de431a03f75847e2a08bc5552355cf1905ec7e01e6e19f05412511dd8e789e 8 theorems
+2026-12-27T12:09:20.511+00:00 source Cost.lean b7f34651f9e873a1e9bc85ffadf6f1e6d7936a36310f67b34e8d84edfb474c9c 10 theorems
+2026-12-27T12:09:20.511+00:00 source Stream.lean 7b4880724f8f1c3274a57217a6111bf91e04e7d6d5ac86b8c3396efb73d289b5 8 theorems
+2026-12-27T12:09:20.511+00:00 source Address.lean 1435d96ac8d59583d1788a3086982682d406a0e81adb39a5f44c5a7feca39f05 7 theorems
+2026-12-27T12:09:20.511+00:00 source Pointers.lean ad84dafdefdeb0ed51474b64656cd8cff1b65a9470f64867c14bb0fda9646845 5 theorems
+2026-12-27T12:09:20.511+00:00 source Trace.lean 7de92e4b20eaf552d1528589099b98f7f05593500227bfb04f762019c4612b4f 5 theorems
+2026-12-27T12:09:20.511+00:00 source MeterGraph.lean d8ec90d9a9efa9ef4eb7401a01849883ebcb40b1d935069563cb71d64f03b862 7 theorems
+2026-12-27T12:09:20.512+00:00 source MeterSpace.lean f94d64cac0462d20b3091f824b323d46d39ba3ee7eb9d3554a26c77293cda189 7 theorems
+2026-12-27T12:09:20.512+00:00 source MeterSweep.lean 5a5fc0cce871f128a7bb3ba9c0a7d3753257f08476327c079f06fb01c8717f2d 15 theorems
+2026-12-27T12:09:20.513+00:00 source MeterTable.lean 0d283222a1fbad0e7d02ac1f0effb407e102babb13da39cad124ad2b075066c0 16 theorems
+2026-12-27T12:09:20.513+00:00 source MeterRoot.lean 3e0265b37c3f86f419511016ae70b1f37fd4b81495667cac6f57636b3b39540e 27 theorems
+2026-12-27T12:09:20.514+00:00 source MeterBuild.lean e6a557ee521c449bae82be0bfa7926b22fd5c14d0490d0d1373c10635a7ecb5f 5 theorems
+2026-12-27T12:09:20.514+00:00 source MeterSolve.lean 44653d07b30d5698c288bf193ae8a7e2f7903e50b572cba9cbc9df936f1b7d34 4 theorems
+2026-12-27T12:09:20.514+00:00 source MeterExact.lean 678e6036e6dc047f4d596cac85311461ef34f9ddaeae48b6e3551d6c54cec191 5 theorems
+2026-12-27T12:09:20.514+00:00 source Contract.lean 717fd32c9626fe003534a93bc8fa262ef115245c2ff8b435791f215518c0127c 0 theorems
+2026-12-27T12:09:20.514+00:00 source Release.lean b646ddafbc9230cfefbeb821a9c733ce968817e9ad3849c867c488366b1edb4c 3 theorems
+2026-12-27T12:09:20.514+00:00 theorems 369 named declarations 577 Audit.lean cea91c59cf924117c4c878093bfd72e43cbddc622a69056b3cd1facf1d23f39a
+2026-12-27T12:09:20.595+00:00 pinned Lean (version 4.33.1, aarch64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release) deps 9
+2026-12-27T12:09:20.595+00:00 run lean -j1 -DwarningAsError=true -o build/Counts.olean Counts.lean
+2026-12-27T12:09:21.578+00:00 exit 0 compile-Counts d8b277d0811851a078ba86b7f5ab4ba4f578b765b32bda5321c8ce0eb646d663 wall=0.98 user=0.65 sys=0.32 peak_KiB=1692308
+2026-12-27T12:09:21.578+00:00 run lean -j1 -DwarningAsError=true -o build/Forcing.olean Forcing.lean
+2026-12-27T12:09:22.474+00:00 exit 0 compile-Forcing 8a33c6fb7b2288d6d3b37556aa5ee8ac7b3fd9c6ff83085b338e93de4663acd0 wall=0.89 user=0.56 sys=0.32 peak_KiB=1681100
+2026-12-27T12:09:22.474+00:00 run lean -j1 -DwarningAsError=true -o build/AllOrders.olean AllOrders.lean
+2026-12-27T12:09:23.340+00:00 exit 0 compile-AllOrders df08228e2796f72529129484551be162ddb596907dbbf1c4f4da4eaa450cfd01 wall=0.86 user=0.55 sys=0.31 peak_KiB=1689656
+2026-12-27T12:09:23.341+00:00 run lean -j1 -DwarningAsError=true -o build/Profile.olean Profile.lean
+2026-12-27T12:09:24.278+00:00 exit 0 compile-Profile d9e2af6fff1e241913b43b6cddd8c98f92be8bc6238cdb1776a4b7deddc46482 wall=0.93 user=0.59 sys=0.33 peak_KiB=1698700
+2026-12-27T12:09:24.278+00:00 run lean -j1 -DwarningAsError=true -o build/Parts.olean Parts.lean
+2026-12-27T12:09:25.314+00:00 exit 0 compile-Parts a03512b0c5b97f9eddd297a167b9f99cb22475cb82c937ac33bd03f4765d5386 wall=1.03 user=0.70 sys=0.32 peak_KiB=1690264
+2026-12-27T12:09:25.314+00:00 run lean -j1 -DwarningAsError=true -o build/Binary.olean Binary.lean
+2026-12-27T12:09:26.400+00:00 exit 0 compile-Binary d6111e036ea75c3cdc25f37a27cff61bfe3f730d335e3e61148149f0e47d73ce wall=1.08 user=0.74 sys=0.33 peak_KiB=1695072
+2026-12-27T12:09:26.400+00:00 run lean -j1 -DwarningAsError=true -o build/Head.olean Head.lean
+2026-12-27T12:09:27.341+00:00 exit 0 compile-Head 1a9bc2df0375afb1ee6bbc63983f99bf0ae46839958b7e26225d6da2f0cb8d96 wall=0.93 user=0.60 sys=0.32 peak_KiB=1686096
+2026-12-27T12:09:27.341+00:00 run lean -j1 -DwarningAsError=true -o build/SpiderGraph.olean SpiderGraph.lean
+2026-12-27T12:09:28.277+00:00 exit 0 compile-SpiderGraph d08e1d2be63a4ec3dc65dd0754681a1159150d10e2256279e34015de3c0ea1a7 wall=0.93 user=0.59 sys=0.33 peak_KiB=1686340
+2026-12-27T12:09:28.277+00:00 run lean -j1 -DwarningAsError=true -o build/Cells.olean Cells.lean
+2026-12-27T12:09:29.275+00:00 exit 0 compile-Cells 0962fbd0eb0074f3f933674ca28d23765a9324a96fcdd5ce4ee5c2ca65264f71 wall=0.99 user=0.65 sys=0.33 peak_KiB=1696116
+2026-12-27T12:09:29.276+00:00 run lean -j1 -DwarningAsError=true -o build/Tables.olean Tables.lean
+2026-12-27T12:09:30.210+00:00 exit 0 compile-Tables 9db330034537d70c3cbf0355c368670420e6e9d63addf44765731f67d6b01efa wall=0.93 user=0.59 sys=0.33 peak_KiB=1694592
+2026-12-27T12:09:30.210+00:00 run lean -j1 -DwarningAsError=true -o build/Tree.olean Tree.lean
+2026-12-27T12:09:31.136+00:00 exit 0 compile-Tree 1df922cd144055c8f00fe02b1b97ed5bf7c255d58c215042dd6afa1b231b18af wall=0.92 user=0.58 sys=0.34 peak_KiB=1694624
+2026-12-27T12:09:31.136+00:00 run lean -j1 -DwarningAsError=true -o build/Relabel.olean Relabel.lean
+2026-12-27T12:09:31.961+00:00 exit 0 compile-Relabel abdb891f07e03fa4d31ea8ee3dd45df15fcbc92c3f557d0f25372aed12fb4fc2 wall=0.82 user=0.52 sys=0.30 peak_KiB=1686012
+2026-12-27T12:09:31.961+00:00 run lean -j1 -DwarningAsError=true -o build/Enumeration.olean Enumeration.lean
+2026-12-27T12:09:32.898+00:00 exit 0 compile-Enumeration 5c80313f64c1a602c157280c0129597e4c34493f60204f45eb110a4cb847175f wall=0.93 user=0.59 sys=0.33 peak_KiB=1688736
+2026-12-27T12:09:32.898+00:00 run lean -j1 -DwarningAsError=true -o build/FiniteTest.olean FiniteTest.lean
+2026-12-27T12:09:33.726+00:00 exit 0 compile-FiniteTest 5b0035bccf4f5636140df2f95260974e809f8a2bc4394c66e5574825268f9cad wall=0.82 user=0.46 sys=0.35 peak_KiB=1683932
+2026-12-27T12:09:33.726+00:00 run lean -j1 -DwarningAsError=true -o build/Numeric.olean Numeric.lean
+2026-12-27T12:09:34.822+00:00 exit 0 compile-Numeric 7ff12cb0769aed5cfbdf4b8066a1ba7a892b6784d3b86b122fd55394f2bc649a wall=1.09 user=0.74 sys=0.34 peak_KiB=1707296
+2026-12-27T12:09:34.822+00:00 run lean -j1 -DwarningAsError=true -o build/Paint.olean Paint.lean
+2026-12-27T12:09:35.660+00:00 exit 0 compile-Paint 1453433f3bfc8b2ee80978a0fe63771044304a4d6e0b36d5800b46c5ca0f2aad wall=0.83 user=0.51 sys=0.32 peak_KiB=1689676
+2026-12-27T12:09:35.660+00:00 run lean -j1 -DwarningAsError=true -o build/Program.olean Program.lean
+2026-12-27T12:09:36.764+00:00 exit 0 compile-Program e8ae186b8031225a8771d80d94db93a7835047ce9442ca4c770307c21fbdd61d wall=1.10 user=0.76 sys=0.33 peak_KiB=1705164
+2026-12-27T12:09:36.764+00:00 run lean -j1 -DwarningAsError=true -o build/JoinFormula.olean JoinFormula.lean
+2026-12-27T12:09:37.582+00:00 exit 0 compile-JoinFormula 9c7bf7ce563c85c7a8ac90f4f9577421398185835be98556060ef17479496cfe wall=0.81 user=0.48 sys=0.32 peak_KiB=1690144
+2026-12-27T12:09:37.582+00:00 run lean -j1 -DwarningAsError=true -o build/Work.olean Work.lean
+2026-12-27T12:09:38.835+00:00 exit 0 compile-Work b0b65a396ba1f6765786398f0cc2399ead19e6171e2e9f1a366f6e247650513a wall=1.25 user=0.93 sys=0.31 peak_KiB=1705448
+2026-12-27T12:09:38.835+00:00 run lean -j1 -DwarningAsError=true -o build/BitsInput.olean BitsInput.lean
+2026-12-27T12:09:39.782+00:00 exit 0 compile-BitsInput 7e9d298694f5e6970ad23fa72bc7912bb50a68b19bd1e3c578967d73e3f55e86 wall=0.94 user=0.59 sys=0.35 peak_KiB=1694380
+2026-12-27T12:09:39.782+00:00 run lean -j1 -DwarningAsError=true -o build/Bounds.olean Bounds.lean
+2026-12-27T12:09:40.617+00:00 exit 0 compile-Bounds 8ff34cb8249adf25e15e5bebe8f492e0d9dec223d4fb5c6a8f156f9f2b13e998 wall=0.83 user=0.50 sys=0.32 peak_KiB=1687256
+2026-12-27T12:09:40.617+00:00 run lean -j1 -DwarningAsError=true -o build/Cost.olean Cost.lean
+2026-12-27T12:09:41.479+00:00 exit 0 compile-Cost 5ce4b2637f5165982285910130e36948ff1e0cecfe7b12cf02f43f6d7ffa04e6 wall=0.86 user=0.54 sys=0.31 peak_KiB=1689716
+2026-12-27T12:09:41.479+00:00 run lean -j1 -DwarningAsError=true -o build/Stream.olean Stream.lean
+2026-12-27T12:09:42.301+00:00 exit 0 compile-Stream f79517cd79260d87a40aa7c593be51ff850562a340a5b0726d805bf2f3a41e4f wall=0.81 user=0.50 sys=0.31 peak_KiB=1692396
+2026-12-27T12:09:42.301+00:00 run lean -j1 -DwarningAsError=true -o build/Address.olean Address.lean
+2026-12-27T12:09:43.150+00:00 exit 0 compile-Address f7ac6255eecc606f88e39f201753c599b1cc6c973641bcf872b2a179a52b1599 wall=0.84 user=0.53 sys=0.31 peak_KiB=1690676
+2026-12-27T12:09:43.150+00:00 run lean -j1 -DwarningAsError=true -o build/Pointers.olean Pointers.lean
+2026-12-27T12:09:44.047+00:00 exit 0 compile-Pointers dbd0479e5aa3f22242a891aee0e717fc8d64121e8b69029644157c28cbbefef7 wall=0.89 user=0.57 sys=0.31 peak_KiB=1689736
+2026-12-27T12:09:44.047+00:00 run lean -j1 -DwarningAsError=true -o build/Trace.olean Trace.lean
+2026-12-27T12:09:44.971+00:00 exit 0 compile-Trace b51736e1bfaa6e7f6108a46454741240de3a63d1d6441413d3651dcc4c2afee5 wall=0.92 user=0.57 sys=0.33 peak_KiB=1691852
+2026-12-27T12:09:44.971+00:00 run lean -j1 -DwarningAsError=true -o build/MeterGraph.olean MeterGraph.lean
+2026-12-27T12:09:46.093+00:00 exit 0 compile-MeterGraph f42d117c206ca0fcfd1466616eaaf9fa57ea2d47bc6ecfb5ef86936bfdeae106 wall=1.11 user=0.78 sys=0.33 peak_KiB=1699904
+2026-12-27T12:09:46.094+00:00 run lean -j1 -DwarningAsError=true -o build/MeterSpace.olean MeterSpace.lean
+2026-12-27T12:09:47.086+00:00 exit 0 compile-MeterSpace 556dbf5fb328d0f9bc60d107c7b711d69a870ede80bae1f284d090b71bfa2b0f wall=0.98 user=0.63 sys=0.35 peak_KiB=1697320
+2026-12-27T12:09:47.086+00:00 run lean -j1 -DwarningAsError=true -o build/MeterSweep.olean MeterSweep.lean
+2026-12-27T12:09:48.370+00:00 exit 0 compile-MeterSweep 24f6b75769cab87b36af5f4b27d5a83e5c41369d4e65a20af97ce83210fb1421 wall=1.28 user=0.93 sys=0.34 peak_KiB=1717292
+2026-12-27T12:09:48.370+00:00 run lean -j1 -DwarningAsError=true -o build/MeterTable.olean MeterTable.lean
+2026-12-27T12:09:49.680+00:00 exit 0 compile-MeterTable 6b3c4c1facbdc9833b808ddbd555b30974d53b83a211b77da62d0e3fd9a08451 wall=1.30 user=0.96 sys=0.34 peak_KiB=1714540
+2026-12-27T12:09:49.680+00:00 run lean -j1 -DwarningAsError=true -o build/MeterRoot.olean MeterRoot.lean
+2026-12-27T12:09:51.218+00:00 exit 0 compile-MeterRoot f1e6ae8690263eaab650d0e2cff356ca81fc6e2d24cbe7ca101e930163733e42 wall=1.53 user=1.20 sys=0.32 peak_KiB=1717888
+2026-12-27T12:09:51.218+00:00 run lean -j1 -DwarningAsError=true -o build/MeterBuild.olean MeterBuild.lean
+2026-12-27T12:09:52.134+00:00 exit 0 compile-MeterBuild 418dcbc28092c06d3c371b7f0c7d5efdb3eab7338f7a6a6550c4130006c40611 wall=0.91 user=0.58 sys=0.32 peak_KiB=1698080
+2026-12-27T12:09:52.134+00:00 run lean -j1 -DwarningAsError=true -o build/MeterSolve.olean MeterSolve.lean
+2026-12-27T12:09:53.032+00:00 exit 0 compile-MeterSolve a3db783c55a039c4c75bd07df1d82de01542c7e9b28b532dd25d90363adb6c41 wall=0.89 user=0.54 sys=0.34 peak_KiB=1694720
+2026-12-27T12:09:53.032+00:00 run lean -j1 -DwarningAsError=true -o build/MeterExact.olean MeterExact.lean
+2026-12-27T12:09:53.862+00:00 exit 0 compile-MeterExact bface692feef80ee12740cb5bf7d95af12bd44635a79bde69bd283a05a40c2f2 wall=0.82 user=0.50 sys=0.31 peak_KiB=1698580
+2026-12-27T12:09:53.862+00:00 run lean -j1 -DwarningAsError=true -o build/Contract.olean Contract.lean
+2026-12-27T12:09:54.615+00:00 exit 0 compile-Contract 1a13ba7ef261cdc6d9968db35bff96d3a7d9ebe2699e53d44b5c79d77d00cbf5 wall=0.75 user=0.41 sys=0.33 peak_KiB=1688064
+2026-12-27T12:09:54.615+00:00 run lean -j1 -DwarningAsError=true -o build/Release.olean Release.lean
+2026-12-27T12:09:55.378+00:00 exit 0 compile-Release a56fce5c8bdb9f6c3bb290a41116069cae7cc335cfa59b17239fe1d0cc84f973 wall=0.76 user=0.41 sys=0.33 peak_KiB=1684716
+2026-12-27T12:09:55.378+00:00 run lean -j1 -DwarningAsError=true Audit.lean
+2026-12-27T12:09:57.073+00:00 exit 0 audit a705ee99110eae5230a84c0d2d754b7bc731cf993f6c35ae72e19350104136b6 wall=1.69 user=1.33 sys=0.35 peak_KiB=1710760
+2026-12-27T12:09:57.075+00:00 audit OK 577 listed 369 theorems ['Classical.choice', 'Quot.sound', 'propext']
+2026-12-27T12:09:57.075+00:00 run leanchecker -v Counts
+2026-12-27T12:09:59.654+00:00 exit 0 replay-Counts 7b2f0d827c86b887097af27d4390e628d86a6860d179105c7fd828154d170de4 wall=2.57 user=0.54 sys=2.02 peak_KiB=1470360
+2026-12-27T12:09:59.654+00:00 run leanchecker -v Forcing
+2026-12-27T12:10:02.178+00:00 exit 0 replay-Forcing d8b82a97cd06351a882ea1ca7e32852205b082db2c490e3b9fd9f51ce32ad976 wall=2.52 user=0.52 sys=1.98 peak_KiB=1470812
+2026-12-27T12:10:02.178+00:00 run leanchecker -v AllOrders
+2026-12-27T12:10:04.714+00:00 exit 0 replay-AllOrders 11e8251d3e105d304be7d04e53f930cf1b7fb9e0194a53d2e6407050f6a65a9e wall=2.53 user=0.54 sys=1.97 peak_KiB=1470912
+2026-12-27T12:10:04.714+00:00 run leanchecker -v Profile
+2026-12-27T12:10:07.307+00:00 exit 0 replay-Profile 92c44e68a413b535f1358b4a9529b27d50e7b5f17b2730f6203c312ff19943fd wall=2.59 user=0.55 sys=2.02 peak_KiB=1471216
+2026-12-27T12:10:07.307+00:00 run leanchecker -v Parts
+2026-12-27T12:10:10.091+00:00 exit 0 replay-Parts 637fa9842a88cbd41632324f6e5f014c2adbbbf610e860a43e6af87c754a1d7f wall=2.78 user=0.67 sys=2.09 peak_KiB=1470972
+2026-12-27T12:10:10.091+00:00 run leanchecker -v Binary
+2026-12-27T12:10:12.677+00:00 exit 0 replay-Binary 957bc8aa8f8037d55aaba6f5a95a3a39613f7377d71fba5309513776d451aeae wall=2.58 user=0.58 sys=1.99 peak_KiB=1471816
+2026-12-27T12:10:12.677+00:00 run leanchecker -v Head
+2026-12-27T12:10:15.236+00:00 exit 0 replay-Head 35de1aef1935cb7f482894b2b21458e1a04a255de22c021bac79c98629b30166 wall=2.55 user=0.57 sys=1.97 peak_KiB=1471352
+2026-12-27T12:10:15.236+00:00 run leanchecker -v SpiderGraph
+2026-12-27T12:10:17.983+00:00 exit 0 replay-SpiderGraph d4d8931ec1bd0e170230a849bb9d4c3610d53fe066112f736e56f3c10017791b wall=2.74 user=0.62 sys=2.10 peak_KiB=1471032
+2026-12-27T12:10:17.983+00:00 run leanchecker -v Cells
+2026-12-27T12:10:20.717+00:00 exit 0 replay-Cells e612ed12c6b6a23c6768514a2b7a709e31d79b8b5332d4de9d8648705b2d29b4 wall=2.73 user=0.64 sys=2.07 peak_KiB=1472220
+2026-12-27T12:10:20.718+00:00 run leanchecker -v Tables
+2026-12-27T12:10:23.322+00:00 exit 0 replay-Tables 8c5d8c7a6e9e9fda27afe6a0e4c2ea8f5a38971e803c8cdc9f5e89fde0e6325f wall=2.60 user=0.49 sys=2.09 peak_KiB=1472500
+2026-12-27T12:10:23.323+00:00 run leanchecker -v Tree
+2026-12-27T12:10:26.149+00:00 exit 0 replay-Tree 3cde42dd73e3957324fb4a812f5b149bca5116205ca364c983475064c086ab17 wall=2.82 user=0.61 sys=2.20 peak_KiB=1472604
+2026-12-27T12:10:26.149+00:00 run leanchecker -v Relabel
+2026-12-27T12:10:28.716+00:00 exit 0 replay-Relabel 1de014925e853187bb69ff4b8bc557fb285d1ec55f11d6ea726d3ad8870c058f wall=2.56 user=0.51 sys=2.04 peak_KiB=1472924
+2026-12-27T12:10:28.716+00:00 run leanchecker -v Enumeration
+2026-12-27T12:10:31.486+00:00 exit 0 replay-Enumeration 853068c008ae716e4e3d4046cb3ae1316e403588ba1522c88e3e65e34c0353d4 wall=2.76 user=0.59 sys=2.16 peak_KiB=1473200
+2026-12-27T12:10:31.486+00:00 run leanchecker -v FiniteTest
+2026-12-27T12:10:34.269+00:00 exit 0 replay-FiniteTest 8ac5f825135df64440193a8653a47a0f7f4af16b347506f33733bbb618a6c597 wall=2.78 user=0.61 sys=2.16 peak_KiB=1472916
+2026-12-27T12:10:34.269+00:00 run leanchecker -v Numeric
+2026-12-27T12:10:36.885+00:00 exit 0 replay-Numeric 54919cb88195533528535dc122c773d41da16c0847b5ca9bd427ba7b4c9ac865 wall=2.61 user=0.54 sys=2.05 peak_KiB=1473140
+2026-12-27T12:10:36.885+00:00 run leanchecker -v Paint
+2026-12-27T12:10:39.448+00:00 exit 0 replay-Paint 5f0e65094a748f226e0980e255a5bc74fb65986c1be6a9295dcea4005b8fd9dc wall=2.56 user=0.51 sys=2.03 peak_KiB=1475132
+2026-12-27T12:10:39.448+00:00 run leanchecker -v Program
+2026-12-27T12:10:42.087+00:00 exit 0 replay-Program d2cdb1b2492baa239a6eb5ce25aeedd043e9e0f2712769c31d91571de611ac16 wall=2.63 user=0.54 sys=2.08 peak_KiB=1475280
+2026-12-27T12:10:42.088+00:00 run leanchecker -v JoinFormula
+2026-12-27T12:10:44.934+00:00 exit 0 replay-JoinFormula 2ff7707e8871b75c5596e9e5bbb8d599e853979ade52b4ad8fe8c2c6ceea95d3 wall=2.84 user=0.64 sys=2.19 peak_KiB=1475576
+2026-12-27T12:10:44.935+00:00 run leanchecker -v Work
+2026-12-27T12:10:47.544+00:00 exit 0 replay-Work e58741aa5c691895df4ef6a7c16675cea0abc921dfb64857f3bb30b81e8a4476 wall=2.60 user=0.57 sys=2.02 peak_KiB=1476328
+2026-12-27T12:10:47.544+00:00 run leanchecker -v BitsInput
+2026-12-27T12:10:50.241+00:00 exit 0 replay-BitsInput 55afcff94db50604c9a75a4ac852cb6d4277c6455ce8e20d122def06d82e73d0 wall=2.69 user=0.58 sys=2.10 peak_KiB=1476608
+2026-12-27T12:10:50.241+00:00 run leanchecker -v Bounds
+2026-12-27T12:10:52.817+00:00 exit 0 replay-Bounds c401a359d37e0795e0251cd9496e65d492b8d381fc6977284fdce36c99d6a6a2 wall=2.57 user=0.50 sys=2.05 peak_KiB=1476184
+2026-12-27T12:10:52.817+00:00 run leanchecker -v Cost
+2026-12-27T12:10:55.370+00:00 exit 0 replay-Cost 0f3321985ae26c1c4c234c11e15aacff9acf094270cda50f66c370867dbafc97 wall=2.55 user=0.52 sys=2.01 peak_KiB=1476124
+2026-12-27T12:10:55.370+00:00 run leanchecker -v Stream
+2026-12-27T12:10:58.210+00:00 exit 0 replay-Stream 1413650286cfc977e4f1e082f01e9764d879ed61572ff4b6ca107fab71269ebb wall=2.83 user=0.63 sys=2.20 peak_KiB=1476412
+2026-12-27T12:10:58.210+00:00 run leanchecker -v Address
+2026-12-27T12:11:00.763+00:00 exit 0 replay-Address df6b79c5008d8dfbe8324858410f257d4fdc8901f7a8586f820b79c0493a64c3 wall=2.55 user=0.54 sys=1.99 peak_KiB=1476492
+2026-12-27T12:11:00.763+00:00 run leanchecker -v Pointers
+2026-12-27T12:11:03.606+00:00 exit 0 replay-Pointers 149b709ac3ffecdefc969b68511432719cca4dcdb175c43619adf478b5d8ba2b wall=2.84 user=0.63 sys=2.20 peak_KiB=1476556
+2026-12-27T12:11:03.606+00:00 run leanchecker -v Trace
+2026-12-27T12:11:06.190+00:00 exit 0 replay-Trace 126df0239beb4c8c7a1e364ae808ca8ba21075eca4641838e6ab07faad172eea wall=2.58 user=0.54 sys=2.02 peak_KiB=1477500
+2026-12-27T12:11:06.190+00:00 run leanchecker -v MeterGraph
+2026-12-27T12:11:08.777+00:00 exit 0 replay-MeterGraph c26e9236427c98051fc91e1434114a7561afbad7783c1fd52981dfe266c8dac5 wall=2.58 user=0.54 sys=2.03 peak_KiB=1477832
+2026-12-27T12:11:08.777+00:00 run leanchecker -v MeterSpace
+2026-12-27T12:11:11.341+00:00 exit 0 replay-MeterSpace a6c581dc5f730fde00ebe6a8873f416f4d30c892f6eeecd4c5878f579a489acf wall=2.56 user=0.54 sys=2.00 peak_KiB=1478104
+2026-12-27T12:11:11.341+00:00 run leanchecker -v MeterSweep
+2026-12-27T12:11:13.935+00:00 exit 0 replay-MeterSweep fee553e18408d4a064fe562d20ff9e088f3b953d5bae310c6361b275cb7babd9 wall=2.59 user=0.53 sys=2.04 peak_KiB=1478120
+2026-12-27T12:11:13.935+00:00 run leanchecker -v MeterTable
+2026-12-27T12:11:16.522+00:00 exit 0 replay-MeterTable 2cddacb7475cc1cc880416081063fb29f4068b41880fa375212372f2d931a0c9 wall=2.58 user=0.55 sys=2.02 peak_KiB=1477612
+2026-12-27T12:11:16.522+00:00 run leanchecker -v MeterRoot
+2026-12-27T12:11:19.184+00:00 exit 0 replay-MeterRoot c89038f42c2ea4afd9be38d30ba5f05b6f5d2d2ce55dd40bfb557f135e0ab95d wall=2.65 user=0.59 sys=2.05 peak_KiB=1478452
+2026-12-27T12:11:19.184+00:00 run leanchecker -v MeterBuild
+2026-12-27T12:11:21.770+00:00 exit 0 replay-MeterBuild b36c8957e25739778d1da1d384f367eba709d37eeea87bc9d41a4346cfaa0c6f wall=2.58 user=0.55 sys=2.02 peak_KiB=1478988
+2026-12-27T12:11:21.770+00:00 run leanchecker -v MeterSolve
+2026-12-27T12:11:24.372+00:00 exit 0 replay-MeterSolve 2a222d03c72ddb2365fc2d18fdd979667994fe94a8ddaaf4f5a81f9b622a37c4 wall=2.60 user=0.57 sys=2.01 peak_KiB=1480024
+2026-12-27T12:11:24.372+00:00 run leanchecker -v MeterExact
+2026-12-27T12:11:27.183+00:00 exit 0 replay-MeterExact c37c6aa4f558f6ed4b4b80a0efe2f3b99c8779da363ed6bcdfa21ca12393e589 wall=2.80 user=0.67 sys=2.12 peak_KiB=1480600
+2026-12-27T12:11:27.183+00:00 run leanchecker -v Contract
+2026-12-27T12:11:29.953+00:00 exit 0 replay-Contract 334c54d72cbab04657b22768df4774c04c4ddd4e7c43b3ce0965c0881211a5c3 wall=2.76 user=0.62 sys=2.13 peak_KiB=1480492
+2026-12-27T12:11:29.953+00:00 run leanchecker -v Release
+2026-12-27T12:11:32.522+00:00 exit 0 replay-Release 08f91eaeb556a44dadd2eefa9ce58929ea57a974d50a1583b0ae96b5bc8c28e3 wall=2.56 user=0.55 sys=2.00 peak_KiB=1480308
+2026-12-27T12:11:32.523+00:00 PASS serial compilation and replays 36 each

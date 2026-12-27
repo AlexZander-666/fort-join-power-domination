@@ -1,0 +1,1855 @@
+def Placement.Robust : {A : Type} → [Fintype A] → Placement.Graph A → Placement.Mask A → ℕ → Prop :=
+fun {A} [Fintype A] G D k =>
+  ∀ (U : Placement.Mask A), Placement.Sub U D → Placement.count U ≤ k → Placement.Power G fun x => D x ∧ ¬U x
+def Placement.Power : {A : Type} → [Fintype A] → Placement.Graph A → Placement.Mask A → Prop :=
+fun {A} [Fintype A] G D => Placement.Clears G fun x => ¬Placement.touch G D x
+def Placement.Fort : {A : Type} → [Fintype A] → Placement.Graph A → Placement.Mask A → Prop :=
+fun {A} [Fintype A] G F => 0 < Placement.count F ∧ Placement.Adm G F
+inductive Placement.Clears : {A : Type} → [Fintype A] → Placement.Graph A → Placement.Mask A → Prop
+number of parameters: 3
+constructors:
+Placement.Clears.done : ∀ {A : Type} [inst : Fintype A] {G : Placement.Graph A} {F : Placement.Mask A},
+  Placement.count F = 0 → Placement.Clears G F
+Placement.Clears.force : ∀ {A : Type} [inst : Fintype A] {G : Placement.Graph A} {F : Placement.Mask A} {a b : A},
+  ¬F a → Placement.Lone G F a b → Placement.Clears G (Placement.drop F b) → Placement.Clears G F
+inductive Placement.Finish : {A : Type} →
+  [Fintype A] → Placement.Graph A → Placement.Mask A → Placement.Mask A → ℕ → Prop
+number of parameters: 3
+constructors:
+Placement.Finish.done : ∀ {A : Type} [inst : Fintype A] {G : Placement.Graph A} {F : Placement.Mask A},
+  Placement.Adm G F → Placement.Finish G F F 0
+Placement.Finish.force : ∀ {A : Type} [inst : Fintype A] {G : Placement.Graph A} {F R : Placement.Mask A} {a b : A}
+  {s : ℕ}, ¬F a → Placement.Lone G F a b → Placement.Finish G (Placement.drop F b) R s → Placement.Finish G F R (s + 1)
+def Placement.Winning : {A : Type} → [Fintype A] → Placement.Graph A → ℕ → Option (ℕ × Placement.Mask A) → Prop :=
+fun {A} [Fintype A] G k out =>
+  match out with
+  | none => ¬∃ D, Placement.Robust G D k
+  | some (d, D) =>
+    Placement.count D = d ∧
+      Placement.Robust G D k ∧ ∀ (E : Placement.Mask A), Placement.Robust G E k → d ≤ Placement.count E
+def Placement.goodPair : Placement.Row → Placement.Row → ℕ → Prop :=
+fun a b k => k < a.d + b.d ∧ (∀ (i : ℕ), a.many = some i → k < i + b.d) ∧ ∀ (j : ℕ), b.many = some j → k < a.d + j
+inductive Placement.Tree : Placement.Net → Type 1
+number of parameters: 0
+constructors:
+Placement.Tree.empty : Placement.Tree (Placement.edgeless Empty)
+Placement.Tree.leaf : Placement.Tree (Placement.edgeless Unit)
+Placement.Tree.disj : {L R : Placement.Net} →
+  Placement.Tree L → Placement.Tree R → Nonempty L.V → Nonempty R.V → Placement.Tree (Placement.combine False L R)
+Placement.Tree.join : {L R : Placement.Net} →
+  Placement.Tree L → Placement.Tree R → Nonempty L.V → Nonempty R.V → Placement.Tree (Placement.combine True L R)
+Placement.Tree.sp : {H : Placement.Net} →
+  (t : Prop) → (p : ℕ) → 2 ≤ p → Placement.Tree H → Placement.Tree (Placement.attachHead t p H)
+def Placement.Corresponds : {A B : Type} → Placement.Graph A → Placement.Graph B → A ≃ B → Prop :=
+fun {A B} G H e => ∀ (i j : A), G i j ↔ H (e i) (e j)
+def Placement.Tree.program : {N : Placement.Net} → Placement.Tree N → Placement.Book N.edge :=
+fun {N} x => Placement.Tree.brecOn x @Placement.Tree.program._f
+def Placement.Row.join : Placement.Row → Placement.Row → Placement.Row :=
+fun a b =>
+  { d := a.d + b.d, one := none,
+    many :=
+      Placement.lower (some (a.d + b.d))
+        (Placement.lower (Placement.total a.many (some b.d)) (Placement.total (some a.d) b.many)) }
+def Placement.Row.union : Placement.Row → Placement.Row → Placement.Row :=
+fun a b =>
+  { d := a.d + b.d, one := Placement.lower a.one b.one,
+    many := Placement.lower a.many (Placement.lower b.many (Placement.total a.one b.one)) }
+def Placement.Row.sp : Prop → ℕ → ℕ → Prop → Placement.Row → (Placement.Bits → ℕ) → Placement.Row :=
+fun t p m u w n =>
+  { d := Placement.pairSize n + w.d, one := Placement.sweep t p m u w n 1, many := Placement.sweep t p m u w n 2 }
+def Placement.Tree.recorded : {N : Placement.Net} → Placement.Tree N → Placement.Row → Placement.Mask N.V → Prop :=
+fun {N} x x_1 x_2 =>
+  Placement.Tree.brecOn (motive := fun {N} x => Placement.Row → Placement.Mask N.V → Prop) x
+    (@Placement.Tree.recorded._f) x_1 x_2
+def Placement.Tree.visits : {N : Placement.Net} → Placement.Tree N → ℕ :=
+fun {N} x =>
+  match N, x with
+  | .(Placement.edgeless Empty), Placement.Tree.empty => 1
+  | .(Placement.edgeless Unit), Placement.Tree.leaf => 2
+  | .(Placement.combine False L R), l.disj r x x_1 => (l.program.keys ×ˢ r.program.keys).card
+  | .(Placement.combine True L R), l.join r x x_1 => (l.program.keys ×ˢ r.program.keys).card
+  | .(Placement.attachHead t p H), Placement.Tree.sp t p x h => Placement.spiderPass p h
+def Placement.Tree.localWork : {N : Placement.Net} → Placement.Tree N → ℕ :=
+fun {N} T => 10 * (Placement.order N + 2) ^ 2 + T.visits
+def Placement.Tree.aggregate : {N : Placement.Net} → Placement.Tree N → ℕ :=
+fun {N} x => Placement.Tree.brecOn x @Placement.Tree.aggregate._f
+def Placement.Tree.bitCharge : {N : Placement.Net} → Placement.Tree N → List Bool → ℕ :=
+fun {N} T xs =>
+  have w := Placement.width (Placement.order N);
+  xs.length + (Placement.wide (Placement.order N) 0 xs * w + T.aggregate * w ^ 2)
+def Placement.Tree.spaceCharge : {N : Placement.Net} → Placement.Tree N → ℕ :=
+fun {N} T => (T.slots + (Placement.order N + 2) ^ 2) * Placement.width (Placement.order N)
+def Placement.Tree.tapeCharge : {N : Placement.Net} → Placement.Tree N → List Bool → ℕ :=
+fun {N} T xs =>
+  have w := Placement.width (Placement.order N);
+  xs.length + (Placement.wide (Placement.order N) 0 xs * w + T.aggregate * (Placement.order N + 2) ^ 3 * w ^ 2)
+def Placement.width : ℕ → ℕ :=
+fun n => (n + 2).log2 + 1
+def Placement.solveBits : {A : Type} →
+  [inst : Fintype A] → {G : Placement.Graph A} → Placement.Book G → List Bool → Option (ℕ × Placement.Mask A) :=
+fun {A} [Fintype A] {G} T xs =>
+  have a := Placement.parse (Fintype.card A) 0 xs;
+  if a = Fintype.card A then none else Placement.answer T a
+def Placement.Execution : {N : Placement.Net} →
+  {B : Type} → Placement.Tree N → N.V ≃ B → List Bool → Option (ℕ × Placement.Mask B) → ℕ → ℕ → Prop :=
+fun {N} {B} T e bits out time space =>
+  ∃ v a c d,
+    T.post v a ∧
+      Placement.RootRun T bits d c ∧
+        out = Placement.restore e d ∧
+          time =
+              bits.length +
+                (Placement.wide (Placement.order N) 0 bits * Placement.width (Placement.order N) +
+                  (v + c) * Placement.width (Placement.order N) ^ 2) ∧
+            space = (a + (1 + T.nodes + Placement.order N)) * Placement.width (Placement.order N)
+def Placement.Tree.post : {N : Placement.Net} → Placement.Tree N → ℕ → ℕ → Prop :=
+fun {N} x x_1 x_2 => Placement.Tree.brecOn (motive := fun {N} x => ℕ → ℕ → Prop) x (@Placement.Tree.post._f) x_1 x_2
+def Placement.RootRun : {N : Placement.Net} →
+  Placement.Tree N → List Bool → Option (ℕ × Placement.Mask N.V) → ℕ → Prop :=
+fun {N} T xs out c => ∃ ys, Placement.RootRunList T xs ys out c
+def Placement.Filled : {A J : Type} →
+  [inst : Fintype A] →
+    {G : Placement.Graph A} →
+      Placement.Book G → Finset J → (J → Placement.Row × ℕ) → (J → Placement.Mask A) → ℕ → Prop :=
+fun {A J} [Fintype A] {G} T S step back v =>
+  have key := fun j => (step j).1;
+  have cost := fun j => (step j).2;
+  (∀ (xs : List J), xs.Nodup → xs.toFinset = S → Placement.MeterPass T S key back cost xs) ∧
+    ∃ xs,
+      xs.Nodup ∧
+        xs.toFinset = S ∧
+          Placement.MeterPass T S key back cost xs ∧
+            (Placement.meterRun key cost xs).ticks = v ∧
+              ∀ r ∈ T.keys, ∃ i ∈ S, key i = r ∧ (Placement.meterRun key cost xs).ptr r = some i ∧ T.back r = back i
+structure Placement.Metered {J A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) (S : Finset J)
+  (write : J → Placement.Row) (back : J → Placement.Mask A) (cost : J → ℕ) : Prop
+number of parameters: 9
+fields:
+  Placement.Metered.keys : T.keys = Finset.image write S
+  Placement.Metered.run : ∀ (xs : List J), xs.Nodup → xs.toFinset = S → Placement.MeterPass T S write back cost xs
+  Placement.Metered.recover : ∃ xs,
+      xs.Nodup ∧
+        xs.toFinset = S ∧
+          ∀ r ∈ T.keys, ∃ i ∈ S, write i = r ∧ (Placement.meterRun write cost xs).ptr r = some i ∧ T.back r = back i
+constructor:
+  Placement.Metered.mk {J A : Type} [Fintype A] {G : Placement.Graph A} {T : Placement.Book G} {S : Finset J}
+    {write : J → Placement.Row} {back : J → Placement.Mask A} {cost : J → ℕ} (keys : T.keys = Finset.image write S)
+    (run : ∀ (xs : List J), xs.Nodup → xs.toFinset = S → Placement.MeterPass T S write back cost xs)
+    (recover :
+      ∃ xs,
+        xs.Nodup ∧
+          xs.toFinset = S ∧
+            ∀ r ∈ T.keys,
+              ∃ i ∈ S, write i = r ∧ (Placement.meterRun write cost xs).ptr r = some i ∧ T.back r = back i) :
+    Placement.Metered T S write back cost
+def Placement.JoinClaim : Prop :=
+∀ {A B : Type} [inst : Fintype A] [inst_1 : Fintype B] [Nonempty A] [Nonempty B] {G : Placement.Graph A}
+  {H : Placement.Graph B},
+  Placement.Simple G →
+    Placement.Simple H →
+      ∀ (L : Placement.Book G) (R : Placement.Book H) (k d : ℕ),
+        (∃ D, Placement.Robust (Placement.glue True G H) D k ∧ Placement.count D = d) ↔
+          ∃ a ∈ L.keys, ∃ b ∈ R.keys, a.d + b.d = d ∧ Placement.goodPair a b k
+def Placement.TreeClaim : Prop :=
+∀ {N : Placement.Net} {B : Type} [inst : Fintype B] [Nonempty N.V] {H : Placement.Graph B} (T : Placement.Tree N)
+  {e : N.V ≃ B},
+  Placement.Corresponds N.edge H e →
+    Placement.Simple H →
+      ∀ (bits : List Bool),
+        ∃ out time space,
+          Placement.Execution T e bits out time space ∧
+            Placement.Winning H (Placement.raw 0 bits) out ∧
+              time ≤ bits.length + (1 + 77 * (Placement.order N + 2) ^ 18) * Placement.width (Placement.order N) ^ 2 ∧
+                space ≤ 14 * (Placement.order N + 2) ^ 3 * Placement.width (Placement.order N)
+def Placement.EveryRun : Prop :=
+∀ {N : Placement.Net} [Nonempty N.V] {B : Type} [inst : Fintype B] {H : Placement.Graph B} {T : Placement.Tree N}
+  {e : N.V ≃ B},
+  Placement.Corresponds N.edge H e →
+    Placement.Simple H →
+      ∀ {bits : List Bool} {out : Option (ℕ × Placement.Mask B)} {time space : ℕ},
+        Placement.Execution T e bits out time space →
+          Placement.Winning H (Placement.raw 0 bits) out ∧
+            time ≤ bits.length + (1 + 77 * (Placement.order N + 2) ^ 18) * Placement.width (Placement.order N) ^ 2 ∧
+              space ≤ 14 * (Placement.order N + 2) ^ 3 * Placement.width (Placement.order N)
+Placement.ind (p : Prop) : ℕ
+Placement.count {A : Type} [Fintype A] (p : A → Prop) : ℕ
+Placement.ind_true {p : Prop} (h : p) : Placement.ind p = 1
+Placement.ind_false {p : Prop} (h : ¬p) : Placement.ind p = 0
+Placement.count_card {A : Type} [Fintype A] (p : A → Prop) : Placement.count p = (Finset.filter p Finset.univ).card
+Placement.count_subtype {A : Type} [Fintype A] (p : A → Prop) [Fintype (Subtype p)] :
+  Placement.count p = Fintype.card { x // p x }
+Placement.count_le {A : Type} [Fintype A] (p : A → Prop) : Placement.count p ≤ Fintype.card A
+Placement.count_zero {A : Type} [Fintype A] {p : A → Prop} : Placement.count p = 0 ↔ ∀ (x : A), ¬p x
+Placement.count_pos {A : Type} [Fintype A] {p : A → Prop} : 0 < Placement.count p ↔ ∃ x, p x
+Placement.count_one {A : Type} [Fintype A] {p : A → Prop} : Placement.count p = 1 ↔ ∃ a, ∀ (x : A), p x ↔ x = a
+Placement.count_full {A : Type} [Fintype A] : (Placement.count fun x => True) = Fintype.card A
+Placement.count_empty {A : Type} [Fintype A] : (Placement.count fun x => False) = 0
+Placement.count_sum {A B : Type} [Fintype A] [Fintype B] (p : A ⊕ B → Prop) :
+  Placement.count p = (Placement.count fun a => p (Sum.inl a)) + Placement.count fun b => p (Sum.inr b)
+Placement.count_congr {A : Type} [Fintype A] {p q : A → Prop} (h : ∀ (x : A), p x ↔ q x) :
+  Placement.count p = Placement.count q
+Placement.count_mono {A : Type} [Fintype A] {p q : A → Prop} (h : ∀ (x : A), p x → q x) :
+  Placement.count p ≤ Placement.count q
+Placement.count_strict {A : Type} [Fintype A] {p q : A → Prop} (h : ∀ (x : A), p x → q x) {a : A} (ha : q a)
+  (hb : ¬p a) : Placement.count p < Placement.count q
+Placement.count_inter {A : Type} [Fintype A] (p q : A → Prop) :
+  (Placement.count fun x => p x ∧ q x) = Placement.count fun x => q ↑x
+Placement.hist {A B : Type} [Fintype A] (d : A → B) (b : B) : ℕ
+Placement.weigh {B : Type} [Fintype B] (m f : B → ℕ) : ℕ
+Placement.hist_mass {A B : Type} [Fintype A] [Fintype B] (d : A → B) : ∑ b, Placement.hist d b = Fintype.card A
+Placement.hist_pos {A B : Type} [Fintype A] {d : A → B} {b : B} : 0 < Placement.hist d b ↔ ∃ i, d i = b
+Placement.hist_range {A B : Type} [Fintype A] {d : A → B} {P : B → Prop} :
+  (∀ (b : B), 0 < Placement.hist d b → P b) ↔ ∀ (i : A), P (d i)
+Placement.hist_weigh {A B : Type} [Fintype A] [Fintype B] (d : A → B) (f : B → ℕ) :
+  Placement.weigh (Placement.hist d) f = ∑ i, f (d i)
+Placement.hist_realize {A B : Type} [Fintype A] [Fintype B] (m : B → ℕ) (h : ∑ b, m b = Fintype.card A) :
+  ∃ d, Placement.hist d = m
+Placement.rowSum {B C : Type} [Fintype C] (M : B × C → ℕ) (b : B) : ℕ
+Placement.hist_cell {A B C : Type} [Fintype A] (d : A → B) (f : A → C) (b : B) (c : C) :
+  Placement.hist (fun i => (d i, f i)) (b, c) = Placement.hist (fun i => f ↑i) c
+Placement.hist_rows {A B C : Type} [Fintype A] [Fintype C] (d : A → B) (f : A → C) :
+  Placement.rowSum (Placement.hist fun i => (d i, f i)) = Placement.hist d
+Placement.on_row {A B C : Type} (d : A → B) (g : (b : B) → { i // d i = b } → C) (b : B) :
+  (fun i => g (d ↑i) ⟨↑i, ⋯⟩) = g b
+Placement.hist_refine {A B C : Type} [Fintype A] [Fintype C] (d : A → B) (M : B × C → ℕ)
+  (h : Placement.rowSum M = Placement.hist d) : ∃ f, (Placement.hist fun i => (d i, f i)) = M
+Placement.Graph (A : Type) : Type
+Placement.Mask (A : Type) : Type
+Placement.Simple {A : Type} (G : Placement.Graph A) : Prop
+Placement.Sub {A : Type} (p q : Placement.Mask A) : Prop
+Placement.drop {A : Type} (F : Placement.Mask A) (b : A) : Placement.Mask A
+Placement.Lone {A : Type} (G : Placement.Graph A) (F : Placement.Mask A) (a b : A) : Prop
+Placement.nbr {A : Type} [Fintype A] (G : Placement.Graph A) (F : Placement.Mask A) (x : A) : ℕ
+Placement.touch {A : Type} [Fintype A] (G : Placement.Graph A) (F : Placement.Mask A) : Placement.Mask A
+Placement.Adm {A : Type} [Fintype A] (G : Placement.Graph A) (F : Placement.Mask A) : Prop
+Placement.Fort {A : Type} [Fintype A] (G : Placement.Graph A) (F : Placement.Mask A) : Prop
+Placement.hit {A : Type} [Fintype A] (G : Placement.Graph A) (D F : Placement.Mask A) : ℕ
+Placement.Clears {A : Type} [Fintype A] (G : Placement.Graph A) : Placement.Mask A → Prop
+Placement.Power {A : Type} [Fintype A] (G : Placement.Graph A) (D : Placement.Mask A) : Prop
+Placement.Robust {A : Type} [Fintype A] (G : Placement.Graph A) (D : Placement.Mask A) (k : ℕ) : Prop
+Placement.avoid_forced {A : Type} {G : Placement.Graph A} {F B : Placement.Mask A} [Fintype A] {a b : A} (sa : ¬F a)
+  (h : Placement.Lone G F a b) (adm : Placement.Adm G B) (sub : Placement.Sub B F) :
+  Placement.Sub B (Placement.drop F b)
+Placement.clear_avoids {A : Type} {G : Placement.Graph A} {B : Placement.Mask A} [Fintype A] {F : Placement.Mask A}
+  (c : Placement.Clears G F) (hf : Placement.Fort G B) (sub : Placement.Sub B F) : False
+Placement.no_fort_clears {A : Type} {G : Placement.Graph A} [Fintype A] {F : Placement.Mask A}
+  (h : ∀ (B : Placement.Mask A), Placement.Fort G B → Placement.Sub B F → False) : Placement.Clears G F
+Placement.touch_iff {A : Type} [Fintype A] (G : Placement.Graph A) (F : Placement.Mask A) (x : A) :
+  Placement.touch G F x ↔ F x ∨ ∃ y, G x y ∧ F y
+Placement.touch_flip {A : Type} {G : Placement.Graph A} {B D : Placement.Mask A} [Fintype A] (g : Placement.Simple G)
+  {x : A} (dx : D x) (tx : Placement.touch G B x) : ∃ y, B y ∧ Placement.touch G D y
+Placement.hit_zero {A : Type} {G : Placement.Graph A} {B D : Placement.Mask A} [Fintype A] (g : Placement.Simple G) :
+  Placement.hit G D B = 0 ↔ Placement.Sub B fun x => ¬Placement.touch G D x
+Placement.robust_iff {A : Type} {G : Placement.Graph A} [Fintype A] (g : Placement.Simple G) (D : Placement.Mask A)
+  (k : ℕ) : Placement.Robust G D k ↔ ∀ (F : Placement.Mask A), Placement.Fort G F → k < Placement.hit G D F
+Placement.hit_le {A : Type} [Fintype A] (G : Placement.Graph A) (D F : Placement.Mask A) :
+  Placement.hit G D F ≤ Placement.count D
+Placement.full_adm {A : Type} [Fintype A] (G : Placement.Graph A) : Placement.Adm G fun x => True
+Placement.full_fort {A : Type} [Fintype A] [Nonempty A] (G : Placement.Graph A) : Placement.Fort G fun x => True
+Placement.robust_lt {A : Type} {G : Placement.Graph A} {D : Placement.Mask A} [Fintype A] [Nonempty A]
+  (g : Placement.Simple G) {k : ℕ} (h : Placement.Robust G D k) : k < Placement.count D
+Placement.infeasible {A : Type} {G : Placement.Graph A} [Fintype A] [Nonempty A] (g : Placement.Simple G) {k : ℕ}
+  (h : Fintype.card A ≤ k) : ¬∃ D, Placement.Robust G D k
+Placement.stuck {A : Type} [Fintype A] (G : Placement.Graph A) (F : Placement.Mask A) :
+  Placement.Adm G F ↔ ¬∃ a b, ¬F a ∧ Placement.Lone G F a b
+Placement.Finish {A : Type} [Fintype A] (G : Placement.Graph A) : Placement.Mask A → Placement.Mask A → ℕ → Prop
+Placement.finish_exists {A : Type} [Fintype A] (G : Placement.Graph A) (F : Placement.Mask A) :
+  ∃ R s, Placement.Finish G F R s
+Placement.terminal {A : Type} [Fintype A] {G : Placement.Graph A} {F R : Placement.Mask A} {s : ℕ}
+  (t : Placement.Finish G F R s) : Placement.Adm G R ∧ Placement.Sub R F ∧ s ≤ Placement.count F
+Placement.protected_rest {A : Type} [Fintype A] {G : Placement.Graph A} {B F R : Placement.Mask A} {s : ℕ}
+  (t : Placement.Finish G F R s) (b : Placement.Adm G B) (sub : Placement.Sub B F) : Placement.Sub B R
+Placement.same_end {A : Type} [Fintype A] {G : Placement.Graph A} {F R : Placement.Mask A} {s : ℕ}
+  {R' : Placement.Mask A} {s' : ℕ} (a : Placement.Finish G F R s) (b : Placement.Finish G F R' s') : R = R'
+Placement.any_order {A : Type} [Fintype A] {G : Placement.Graph A} {F R : Placement.Mask A} {s : ℕ}
+  (t : Placement.Finish G F R s) : Placement.Clears G F ↔ Placement.count R = 0
+Placement.arbitrary_forces {A : Type} [Fintype A] (G : Placement.Graph A) (D : Placement.Mask A) (k : ℕ) :
+  Placement.Robust G D k ↔
+    ∀ (U : Placement.Mask A),
+      Placement.Sub U D →
+        Placement.count U ≤ k →
+          ∀ (R : Placement.Mask A) (s : ℕ),
+            Placement.Finish G (fun x => ¬Placement.touch G (fun y => D y ∧ ¬U y) x) R s → Placement.count R = 0
+Placement.Stat : Type
+Placement.Stat.safe (r : Placement.Stat) (k : ℕ) : Prop
+Placement.Stat.eq_of {r s : Placement.Stat} (hd : r.d = s.d) (h : ∀ (c k : ℕ), r.q c k ↔ s.q c k) : r = s
+Placement.stat {A : Type} [Fintype A] (G : Placement.Graph A) (D : Placement.Mask A) : Placement.Stat
+Placement.class_cases {A : Type} [Fintype A] {G : Placement.Graph A} {F : Placement.Mask A} (h : Placement.Fort G F) :
+  min 2 (Placement.count F) = 1 ∨ min 2 (Placement.count F) = 2
+Placement.query_cases {A : Type} [Fintype A] {G : Placement.Graph A} {D : Placement.Mask A} {k c : ℕ}
+  (h : (Placement.stat G D).q c k) : c = 1 ∨ c = 2
+Placement.query_mono {A : Type} [Fintype A] {G : Placement.Graph A} {D : Placement.Mask A} {k c i : ℕ}
+  (h : (Placement.stat G D).q c i) (hi : i ≤ k) : (Placement.stat G D).q c k
+Placement.safe_iff {A : Type} [Fintype A] {G : Placement.Graph A} (g : Placement.Simple G) (D : Placement.Mask A)
+  (k : ℕ) : (Placement.stat G D).safe k ↔ Placement.Robust G D k
+Placement.hit_one {A : Type} [Fintype A] {G : Placement.Graph A} {D F : Placement.Mask A} (hf : Placement.Fort G F)
+  (ho : min 2 (Placement.count F) = 1) : Placement.hit G D F ≤ 1
+Placement.test {n : ℕ} (a : Option (Fin (n + 1))) (k : ℕ) : Prop
+Placement.code (n : ℕ) (P : ℕ → Prop) : Option (Fin (n + 1))
+Placement.test_some {k n : ℕ} (i : Fin (n + 1)) : Placement.test (some i) k ↔ ↑i ≤ k
+Placement.test_code {k n : ℕ} {P : ℕ → Prop} (step : ∀ {i j : ℕ}, P i → i ≤ j → P j) (bounded : ∀ {i : ℕ}, P i → P n) :
+  Placement.test (Placement.code n P) k ↔ P k
+Placement.Key (n : ℕ) : Type
+Placement.decode {n : ℕ} (w : Placement.Key n) : Placement.Stat
+Placement.encode {A : Type} [Fintype A] (G : Placement.Graph A) (D : Placement.Mask A) : Placement.Key (Fintype.card A)
+Placement.decode_encode {A : Type} [Fintype A] (G : Placement.Graph A) (D : Placement.Mask A) :
+  Placement.decode (Placement.encode G D) = Placement.stat G D
+Placement.key_card (n : ℕ) : Fintype.card (Placement.Key n) = (n + 1) * (3 * (n + 2))
+Placement.allStats {A : Type} [Fintype A] (G : Placement.Graph A) : Finset Placement.Stat
+Placement.mem_allStats {A : Type} [Fintype A] {G : Placement.Graph A} {r : Placement.Stat} :
+  r ∈ Placement.allStats G ↔ ∃ D, Placement.stat G D = r
+Placement.number_keys {A : Type} [Fintype A] (G : Placement.Graph A) :
+  (Placement.allStats G).card ≤ (Fintype.card A + 1) * (3 * (Fintype.card A + 2))
+Placement.noneM {A : Type} : Placement.Mask A
+Placement.fullM {A : Type} : Placement.Mask A
+Placement.pair {A B : Type} (X : Placement.Mask A) (Y : Placement.Mask B) : Placement.Mask (A ⊕ B)
+Placement.split_mask {A B : Type} (F : Placement.Mask (A ⊕ B)) : ∃ X Y, Placement.pair X Y = F
+Placement.glue {A B : Type} (j : Prop) (G : Placement.Graph A) (H : Placement.Graph B) : Placement.Graph (A ⊕ B)
+Placement.simple_glue {A B : Type} {G : Placement.Graph A} {H : Placement.Graph B} (g : Placement.Simple G)
+  (h : Placement.Simple H) (j : Prop) : Placement.Simple (Placement.glue j G H)
+Placement.extOK {A : Type} [Fintype A] (G : Placement.Graph A) (X : Placement.Mask A) (y : ℕ) : Prop
+Placement.extHit {A : Type} [Fintype A] (G : Placement.Graph A) (D X : Placement.Mask A) (y : ℕ) : ℕ
+Placement.ext_zero {A : Type} [Fintype A] (G : Placement.Graph A) (X : Placement.Mask A) :
+  Placement.extOK G X 0 ↔ Placement.Adm G X
+Placement.ext_hit_zero {A : Type} [Fintype A] (G : Placement.Graph A) (D X : Placement.Mask A) :
+  Placement.extHit G D X 0 = Placement.hit G D X
+Placement.ext_hit_pos {A : Type} [Fintype A] (G : Placement.Graph A) (D X : Placement.Mask A) {y : ℕ} (hy : 0 < y) :
+  Placement.extHit G D X y = Placement.count D
+Placement.ext_large {A : Type} [Fintype A] (G : Placement.Graph A) (X : Placement.Mask A) {y : ℕ} (hy : 2 ≤ y) :
+  Placement.extOK G X y
+Placement.nbr_none {A : Type} [Fintype A] (G : Placement.Graph A) (x : A) : Placement.nbr G Placement.noneM x = 0
+Placement.adm_none {A : Type} [Fintype A] (G : Placement.Graph A) : Placement.Adm G Placement.noneM
+Placement.hit_none {A : Type} [Fintype A] (G : Placement.Graph A) (D : Placement.Mask A) :
+  Placement.hit G D Placement.noneM = 0
+Placement.zero_mask {A : Type} [Fintype A] {X : Placement.Mask A} (h : Placement.count X = 0) : X = Placement.noneM
+Placement.count_pair {A B : Type} [Fintype A] [Fintype B] (X : Placement.Mask A) (Y : Placement.Mask B) :
+  Placement.count (Placement.pair X Y) = Placement.count X + Placement.count Y
+Placement.give {B : Type} [Fintype B] (j : Prop) (Y : Placement.Mask B) : ℕ
+Placement.count_give {B : Type} [Fintype B] (j : Prop) (Y : Placement.Mask B) :
+  (Placement.count fun y => j ∧ Y y) = Placement.give j Y
+Placement.left_nbr {A B : Type} [Fintype A] [Fintype B] (j : Prop) (G : Placement.Graph A) (H : Placement.Graph B)
+  (X : Placement.Mask A) (Y : Placement.Mask B) (x : A) :
+  Placement.nbr (Placement.glue j G H) (Placement.pair X Y) (Sum.inl x) = Placement.nbr G X x + Placement.give j Y
+Placement.right_nbr {A B : Type} [Fintype A] [Fintype B] (j : Prop) (G : Placement.Graph A) (H : Placement.Graph B)
+  (X : Placement.Mask A) (Y : Placement.Mask B) (x : B) :
+  Placement.nbr (Placement.glue j G H) (Placement.pair X Y) (Sum.inr x) = Placement.nbr H Y x + Placement.give j X
+Placement.glue_adm {A B : Type} [Fintype A] [Fintype B] (j : Prop) (G : Placement.Graph A) (H : Placement.Graph B)
+  (X : Placement.Mask A) (Y : Placement.Mask B) :
+  Placement.Adm (Placement.glue j G H) (Placement.pair X Y) ↔
+    Placement.extOK G X (Placement.give j Y) ∧ Placement.extOK H Y (Placement.give j X)
+Placement.glue_hit {A B : Type} [Fintype A] [Fintype B] (j : Prop) (G : Placement.Graph A) (H : Placement.Graph B)
+  (D X : Placement.Mask A) (E Y : Placement.Mask B) :
+  Placement.hit (Placement.glue j G H) (Placement.pair D E) (Placement.pair X Y) =
+    Placement.extHit G D X (Placement.give j Y) + Placement.extHit H E Y (Placement.give j X)
+Placement.give_yes {A : Type} [Fintype A] (X : Placement.Mask A) : Placement.give True X = Placement.count X
+Placement.give_no {A : Type} [Fintype A] (X : Placement.Mask A) : Placement.give False X = 0
+Placement.ext_none {A : Type} [Fintype A] [Nonempty A] (G : Placement.Graph A) {y : ℕ} :
+  Placement.extOK G Placement.noneM y ↔ y ≠ 1
+Placement.join_adm {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B}
+  {X : Placement.Mask A} {Y : Placement.Mask B} :
+  Placement.Adm (Placement.glue True G H) (Placement.pair X Y) ↔
+    Placement.extOK G X (Placement.count Y) ∧ Placement.extOK H Y (Placement.count X)
+Placement.join_hit {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B}
+  {X D : Placement.Mask A} {Y E : Placement.Mask B} :
+  Placement.hit (Placement.glue True G H) (Placement.pair D E) (Placement.pair X Y) =
+    Placement.extHit G D X (Placement.count Y) + Placement.extHit H E Y (Placement.count X)
+Placement.union_adm {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B}
+  {X : Placement.Mask A} {Y : Placement.Mask B} :
+  Placement.Adm (Placement.glue False G H) (Placement.pair X Y) ↔ Placement.Adm G X ∧ Placement.Adm H Y
+Placement.union_hit {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B}
+  {X D : Placement.Mask A} {Y E : Placement.Mask B} :
+  Placement.hit (Placement.glue False G H) (Placement.pair D E) (Placement.pair X Y) =
+    Placement.hit G D X + Placement.hit H E Y
+Placement.jStat (l r : Placement.Stat) : Placement.Stat
+Placement.uStat (l r : Placement.Stat) : Placement.Stat
+Placement.big_if_other_empty {A B : Type} [Fintype A] [Fintype B] {H : Placement.Graph B} {X : Placement.Mask A}
+  {Y : Placement.Mask B} [Nonempty B] (p : 0 < Placement.count X + Placement.count Y)
+  (h : Placement.extOK H Y (Placement.count X)) (y : Placement.count Y = 0) : 2 ≤ Placement.count X
+Placement.class_left {x y c : ℕ} (eq : min 2 (x + y) = c) (hy : y = 0) : min 2 x = c
+Placement.class_right {x y c : ℕ} (eq : min 2 (x + y) = c) (hx : x = 0) : min 2 y = c
+Placement.unpack {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B}
+  {X : Placement.Mask A} {Y : Placement.Mask B} {c : ℕ} {j : Prop}
+  (hf : Placement.Fort (Placement.glue j G H) (Placement.pair X Y))
+  (he : min 2 (Placement.count (Placement.pair X Y)) = c) :
+  0 < Placement.count X + Placement.count Y ∧ min 2 (Placement.count X + Placement.count Y) = c
+Placement.both_big {x y c : ℕ} (hx : 0 < x) (hy : 0 < y) (eq : min 2 (x + y) = c) : c = 2
+Placement.join_forward {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B}
+  {X D : Placement.Mask A} {Y E : Placement.Mask B} {k c : ℕ} [Nonempty A] [Nonempty B]
+  (hf : Placement.Fort (Placement.glue True G H) (Placement.pair X Y))
+  (eq : min 2 (Placement.count (Placement.pair X Y)) = c)
+  (le : Placement.hit (Placement.glue True G H) (Placement.pair D E) (Placement.pair X Y) ≤ k) :
+  (Placement.jStat (Placement.stat G D) (Placement.stat H E)).q c k
+Placement.join_total {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B}
+  {D : Placement.Mask A} {E : Placement.Mask B} {k : ℕ} [Nonempty A] [Nonempty B]
+  (le : Placement.count D + Placement.count E ≤ k) :
+  (Placement.stat (Placement.glue True G H) (Placement.pair D E)).q 2 k
+Placement.join_left {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B}
+  {X D : Placement.Mask A} {E : Placement.Mask B} {k : ℕ} (hf : Placement.Fort G X) (hc : min 2 (Placement.count X) = 2)
+  (h : Placement.hit G D X + Placement.count E ≤ k) :
+  (Placement.stat (Placement.glue True G H) (Placement.pair D E)).q 2 k
+Placement.join_right {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B}
+  {D : Placement.Mask A} {Y E : Placement.Mask B} {k : ℕ} (hf : Placement.Fort H Y) (hc : min 2 (Placement.count Y) = 2)
+  (h : Placement.count D + Placement.hit H E Y ≤ k) :
+  (Placement.stat (Placement.glue True G H) (Placement.pair D E)).q 2 k
+Placement.join_stat {A B : Type} [Fintype A] [Fintype B] [Nonempty A] [Nonempty B] (G : Placement.Graph A)
+  (H : Placement.Graph B) (D : Placement.Mask A) (E : Placement.Mask B) :
+  Placement.stat (Placement.glue True G H) (Placement.pair D E) =
+    Placement.jStat (Placement.stat G D) (Placement.stat H E)
+Placement.union_forward {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B}
+  {X D : Placement.Mask A} {Y E : Placement.Mask B} {k c : ℕ}
+  (hf : Placement.Fort (Placement.glue False G H) (Placement.pair X Y))
+  (eq : min 2 (Placement.count (Placement.pair X Y)) = c)
+  (le : Placement.hit (Placement.glue False G H) (Placement.pair D E) (Placement.pair X Y) ≤ k) :
+  (Placement.uStat (Placement.stat G D) (Placement.stat H E)).q c k
+Placement.union_pair {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B}
+  {X D : Placement.Mask A} {Y E : Placement.Mask B} {k c : ℕ} (a : Placement.Adm G X) (b : Placement.Adm H Y)
+  (p : 0 < Placement.count X + Placement.count Y) (e : min 2 (Placement.count X + Placement.count Y) = c)
+  (le : Placement.hit G D X + Placement.hit H E Y ≤ k) :
+  (Placement.stat (Placement.glue False G H) (Placement.pair D E)).q c k
+Placement.union_left {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B}
+  {D : Placement.Mask A} {E : Placement.Mask B} {k c : ℕ} (h : (Placement.stat G D).q c k) :
+  (Placement.stat (Placement.glue False G H) (Placement.pair D E)).q c k
+Placement.union_right {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B}
+  {D : Placement.Mask A} {E : Placement.Mask B} {k c : ℕ} (h : (Placement.stat H E).q c k) :
+  (Placement.stat (Placement.glue False G H) (Placement.pair D E)).q c k
+Placement.union_stat {A B : Type} [Fintype A] [Fintype B] (G : Placement.Graph A) (H : Placement.Graph B)
+  (D : Placement.Mask A) (E : Placement.Mask B) :
+  Placement.stat (Placement.glue False G H) (Placement.pair D E) =
+    Placement.uStat (Placement.stat G D) (Placement.stat H E)
+Placement.universal {A : Type} (G : Placement.Graph A) : Prop
+Placement.oneChoice (m : ℕ) (u : Prop) (z : ℕ) : Prop
+Placement.headTest (m : ℕ) (u : Prop) (s : Placement.Stat) (y z k : ℕ) : Prop
+Placement.lone_bit (x : ℕ) : x + 1 ≠ 1 ↔ 0 < x
+Placement.one_supply {A : Type} [Fintype A] (G : Placement.Graph A) (F : Placement.Mask A) :
+  Placement.extOK G F 1 ↔ ∀ (x : A), ¬F x → ∃ y, G x y ∧ F y
+Placement.one_supply_universal {A : Type} [Fintype A] {G : Placement.Graph A} {F : Placement.Mask A}
+  (h : Placement.extOK G F 1) (c : Placement.count F = 1) : Placement.universal G
+Placement.zero_supply_one {A : Type} [Fintype A] {G : Placement.Graph A} {F : Placement.Mask A}
+  (h : Placement.extOK G F 1) (c : Placement.count F = 0) : Fintype.card A = 0
+Placement.singleton_size {A : Type} [Fintype A] (a : A) : (Placement.count fun i => i = a) = 1
+Placement.full_supply {A : Type} [Fintype A] (G : Placement.Graph A) (y : ℕ) : Placement.extOK G Placement.fullM y
+Placement.split_cap (x : ℕ) : x = 0 ∨ x = 1 ∨ 2 ≤ x
+Placement.one_choice {A : Type} [Fintype A] (G : Placement.Graph A) (z : ℕ) :
+  (∃ F, Placement.extOK G F 1 ∧ min 2 (Placement.count F) = z) ↔
+    Placement.oneChoice (Fintype.card A) (Placement.universal G) z
+Placement.large_choice {A : Type} [Fintype A] {y : ℕ} (G : Placement.Graph A) (hy : 2 ≤ y) (z : ℕ) :
+  (∃ F, Placement.extOK G F y ∧ min 2 (Placement.count F) = z) ↔ z ≤ 2 ∧ z ≤ Fintype.card A
+Placement.head_test_iff {A : Type} [Fintype A] (G : Placement.Graph A) (D : Placement.Mask A) (y z k : ℕ) :
+  Placement.headTest (Fintype.card A) (Placement.universal G) (Placement.stat G D) y z k ↔
+    ∃ F, Placement.extOK G F y ∧ min 2 (Placement.count F) = z ∧ Placement.extHit G D F y ≤ k
+Placement.Bits : Type
+Placement.SV (I A : Type) : Type
+Placement.cross {I : Type} (thick : Prop) (i j : I) : Prop
+Placement.spider {I A : Type} (thick : Prop) (G : Placement.Graph A) : Placement.Graph (Placement.SV I A)
+Placement.cross_symm {I : Type} {t : Prop} {i j : I} (h : Placement.cross t i j) : Placement.cross t j i
+Placement.simple_spider {I A : Type} {G : Placement.Graph A} (g : Placement.Simple G) (t : Prop) :
+  Placement.Simple (Placement.spider t G)
+Placement.wrap {I A : Type} (d : I → Placement.Bits) (D : Placement.Mask A) : Placement.Mask (Placement.SV I A)
+Placement.unwrap {I A : Type} (F : Placement.Mask (Placement.SV I A)) : ∃ f B, Placement.wrap f B = F
+Placement.feet {I : Type} [Fintype I] (f : I → Placement.Bits) : ℕ
+Placement.clique {I : Type} [Fintype I] (f : I → Placement.Bits) : ℕ
+Placement.count_three {I A : Type} [Fintype I] [Fintype A] (F : Placement.Mask (Placement.SV I A)) :
+  Placement.count F =
+    ((Placement.count fun i => F (Sum.inl i)) + Placement.count fun i => F (Sum.inr (Sum.inl i))) +
+      Placement.count fun a => F (Sum.inr (Sum.inr a))
+Placement.count_wrap {I A : Type} [Fintype I] [Fintype A] (f : I → Placement.Bits) (B : Placement.Mask A) :
+  Placement.count (Placement.wrap f B) = Placement.feet f + Placement.clique f + Placement.count B
+Placement.count_at {I : Type} [Fintype I] (F : Placement.Mask I) (i : I) :
+  (Placement.count fun j => j = i ∧ F j) = Placement.ind (F i)
+Placement.count_off {I : Type} [Fintype I] (F : Placement.Mask I) (i : I) :
+  (Placement.count fun j => j ≠ i ∧ F j) = Placement.count F - Placement.ind (F i)
+Placement.arm (thick : Prop) (c : ℕ) (b : Prop) : ℕ
+Placement.count_arm {I : Type} [Fintype I] (t : Prop) (F : Placement.Mask I) (i : I) :
+  (Placement.count fun j => Placement.cross t i j ∧ F j) = Placement.arm t (Placement.count F) (F i)
+Placement.count_false {I : Type} [Fintype I] (F : Placement.Mask I) : (Placement.count fun j => False ∧ F j) = 0
+Placement.count_true {I : Type} [Fintype I] (F : Placement.Mask I) :
+  (Placement.count fun j => True ∧ F j) = Placement.count F
+Placement.foot_nbr {I A : Type} [Fintype I] [Fintype A] (t : Prop) (G : Placement.Graph A) (f : I → Placement.Bits)
+  (B : Placement.Mask A) (i : I) :
+  Placement.nbr (Placement.spider t G) (Placement.wrap f B) (Sum.inl i) = Placement.arm t (Placement.clique f) (f i).2
+Placement.clique_nbr {I A : Type} [Fintype I] [Fintype A] (t : Prop) (G : Placement.Graph A) (f : I → Placement.Bits)
+  (B : Placement.Mask A) (i : I) :
+  Placement.nbr (Placement.spider t G) (Placement.wrap f B) (Sum.inr (Sum.inl i)) =
+    Placement.arm t (Placement.feet f) (f i).1 + (Placement.clique f - Placement.ind (f i).2) + Placement.count B
+Placement.head_nbr {I A : Type} [Fintype I] [Fintype A] (t : Prop) (G : Placement.Graph A) (f : I → Placement.Bits)
+  (B : Placement.Mask A) (x : A) :
+  Placement.nbr (Placement.spider t G) (Placement.wrap f B) (Sum.inr (Sum.inr x)) =
+    Placement.nbr G B x + Placement.clique f
+Placement.Cell : Type
+Placement.rest (t : Prop) (x y : ℕ) (b : Placement.Bits) : ℕ
+Placement.cellOK (t : Prop) (x y z : ℕ) (b : Placement.Bits) : Prop
+Placement.cellHit (t : Prop) (x y z : ℕ) (c : Placement.Cell) : ℕ
+Placement.cap_test (x z : ℕ) :
+  (x + z ≠ 1 ↔ x + min 2 z ≠ 1) ∧ (0 < x + z ↔ 0 < x + min 2 z) ∧ min 2 (x + z) = min 2 (x + min 2 z)
+Placement.cells_adm {I A : Type} [Fintype I] [Fintype A] (t : Prop) (G : Placement.Graph A) (f : I → Placement.Bits)
+  (B : Placement.Mask A) :
+  Placement.Adm (Placement.spider t G) (Placement.wrap f B) ↔
+    (∀ (i : I), Placement.cellOK t (Placement.feet f) (Placement.clique f) (min 2 (Placement.count B)) (f i)) ∧
+      Placement.extOK G B (Placement.clique f)
+Placement.tally {I : Type} [Fintype I] (d f : I → Placement.Bits) (b : Placement.Bits × Placement.Bits) : ℕ
+Placement.cells_hit {I A : Type} [Fintype I] [Fintype A] (t : Prop) (G : Placement.Graph A) (d f : I → Placement.Bits)
+  (D B : Placement.Mask A) :
+  Placement.hit (Placement.spider t G) (Placement.wrap d D) (Placement.wrap f B) =
+    Placement.weigh (Placement.tally d f)
+        (Placement.cellHit t (Placement.feet f) (Placement.clique f) (min 2 (Placement.count B))) +
+      Placement.extHit G D B (Placement.clique f)
+Placement.pairSize (m : Placement.Bits → ℕ) : ℕ
+Placement.fx (M : Placement.Cell → ℕ) : ℕ
+Placement.fy (M : Placement.Cell → ℕ) : ℕ
+Placement.pairSize_hist {I : Type} [Fintype I] (d : I → Placement.Bits) :
+  Placement.pairSize (Placement.hist d) = Placement.feet d + Placement.clique d
+Placement.fx_tally {I : Type} [Fintype I] (d f : I → Placement.Bits) :
+  Placement.fx (Placement.tally d f) = Placement.feet f
+Placement.fy_tally {I : Type} [Fintype I] (d f : I → Placement.Bits) :
+  Placement.fy (Placement.tally d f) = Placement.clique f
+Placement.trial (t : Prop) (m : ℕ) (u : Prop) (r : Placement.Stat) (M : Placement.Cell → ℕ) (z c k x y : ℕ) : Prop
+Placement.sStat (t : Prop) (m : ℕ) (u : Prop) (r : Placement.Stat) (n : Placement.Bits → ℕ) : Placement.Stat
+Placement.wrapped_size {I A : Type} [Fintype I] [Fintype A] (f : I → Placement.Bits) (B : Placement.Mask A) :
+  min 2 (Placement.count (Placement.wrap f B)) =
+    min 2 (Placement.feet f + Placement.clique f + min 2 (Placement.count B))
+Placement.trial_sound {I A : Type} [Fintype I] [Fintype A] (t : Prop) (G : Placement.Graph A) (d f : I → Placement.Bits)
+  (D : Placement.Mask A) (z c k : ℕ)
+  (h :
+    Placement.trial t (Fintype.card A) (Placement.universal G) (Placement.stat G D) (Placement.tally d f) z c k
+      (Placement.feet f) (Placement.clique f)) :
+  (Placement.stat (Placement.spider t G) (Placement.wrap d D)).q c k
+Placement.trial_complete {I A : Type} [Fintype I] [Fintype A] (t : Prop) (G : Placement.Graph A)
+  (d f : I → Placement.Bits) (D B : Placement.Mask A) {c k : ℕ}
+  (h : Placement.Fort (Placement.spider t G) (Placement.wrap f B))
+  (e : min 2 (Placement.count (Placement.wrap f B)) = c)
+  (l : Placement.hit (Placement.spider t G) (Placement.wrap d D) (Placement.wrap f B) ≤ k) :
+  Placement.trial t (Fintype.card A) (Placement.universal G) (Placement.stat G D) (Placement.tally d f)
+    (min 2 (Placement.count B)) c k (Placement.feet f) (Placement.clique f)
+Placement.spider_stat {I A : Type} [Fintype I] [Fintype A] (t : Prop) (G : Placement.Graph A) (d : I → Placement.Bits)
+  (D : Placement.Mask A) :
+  Placement.stat (Placement.spider t G) (Placement.wrap d D) =
+    Placement.sStat t (Fintype.card A) (Placement.universal G) (Placement.stat G D) (Placement.hist d)
+Placement.Table {A : Type} [Fintype A] (G : Placement.Graph A) : Type
+Placement.Table.exact {A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Table G) :
+  T.keys = Placement.allStats G
+Placement.Table.capacity {A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Table G) :
+  T.keys.card ≤ (Fintype.card A + 1) * (3 * (Fintype.card A + 2))
+Placement.collect {A J : Type} [Fintype A] (G : Placement.Graph A) (S : Finset J) (key : J → Placement.Stat)
+  (back : J → Placement.Mask A) (sound : ∀ i ∈ S, Placement.stat G (back i) = key i)
+  (complete : ∀ (D : Placement.Mask A), ∃ i ∈ S, key i = Placement.stat G D) : Placement.Table G
+Placement.source {A : Type} [Fintype A] (G : Placement.Graph A) : Placement.Table G
+Placement.binaryTable {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B} (j : Prop)
+  (op : Placement.Stat → Placement.Stat → Placement.Stat) (L : Placement.Table G) (R : Placement.Table H)
+  (law :
+    ∀ (D : Placement.Mask A) (E : Placement.Mask B),
+      Placement.stat (Placement.glue j G H) (Placement.pair D E) = op (Placement.stat G D) (Placement.stat H E)) :
+  Placement.Table (Placement.glue j G H)
+Placement.unionTable {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B}
+  (L : Placement.Table G) (R : Placement.Table H) : Placement.Table (Placement.glue False G H)
+Placement.joinTable {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B} [Nonempty A]
+  [Nonempty B] (L : Placement.Table G) (R : Placement.Table H) : Placement.Table (Placement.glue True G H)
+Placement.box (J : Type) [Fintype J] (n : ℕ) : Finset (J → ℕ)
+Placement.in_box {J : Type} [Fintype J] {m : J → ℕ} {n : ℕ} : m ∈ Placement.box J n ↔ ∀ (i : J), m i ≤ n
+Placement.colors (n : ℕ) : Finset (Placement.Bits → ℕ)
+Placement.actual_colors {A : Type} [Fintype A] (d : A → Placement.Bits) :
+  Placement.hist d ∈ Placement.colors (Fintype.card A)
+Placement.paint (A : Type) [Fintype A] (n : Placement.Bits → ℕ) : A → Placement.Bits
+Placement.paint_spec (A : Type) [Fintype A] {n : Placement.Bits → ℕ} (h : n ∈ Placement.colors (Fintype.card A)) :
+  Placement.hist (Placement.paint A n) = n
+Placement.spiderTable {A : Type} [Fintype A] {G : Placement.Graph A} (I : Type) [Fintype I] (t : Prop)
+  (R : Placement.Table G) : Placement.Table (Placement.spider t G)
+Placement.Net : Type 1
+Placement.edgeless (A : Type) [Fintype A] : Placement.Net
+Placement.combine (j : Prop) (L R : Placement.Net) : Placement.Net
+Placement.attachHead (t : Prop) (p : ℕ) (H : Placement.Net) : Placement.Net
+Placement.Tree : Placement.Net → Type 1
+Placement.Tree.build {N : Placement.Net} : Placement.Tree N → Placement.Table N.edge
+Placement.Winning {A : Type} [Fintype A] (G : Placement.Graph A) (k : ℕ) (out : Option (ℕ × Placement.Mask A)) : Prop
+Placement.eligible {A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Table G) (k : ℕ) :
+  Finset Placement.Stat
+Placement.solve {A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Table G) (k : ℕ) :
+  Option (ℕ × Placement.Mask A)
+Placement.solve_correct {A : Type} [Fintype A] {G : Placement.Graph A} (g : Placement.Simple G) (T : Placement.Table G)
+  (k : ℕ) : Placement.Winning G k (Placement.solve T k)
+Placement.tree_correct {N : Placement.Net} (T : Placement.Tree N) (k : ℕ) :
+  Placement.Winning N.edge k (Placement.solve T.build k)
+Placement.join_correct {A : Type} [Fintype A] {G : Placement.Graph A} {B : Type} [Fintype B] [Nonempty A] [Nonempty B]
+  {H : Placement.Graph B} (g : Placement.Simple G) (h : Placement.Simple H) (L : Placement.Table G)
+  (R : Placement.Table H) (k : ℕ) :
+  Placement.Winning (Placement.glue True G H) k (Placement.solve (Placement.joinTable L R) k)
+Placement.infeasible_iff {A : Type} [Fintype A] {G : Placement.Graph A} (g : Placement.Simple G) (T : Placement.Table G)
+  (k : ℕ) : Placement.solve T k = none ↔ ¬∃ D, Placement.Robust G D k
+Placement.push {A B : Type} (e : A ≃ B) (D : Placement.Mask A) : Placement.Mask B
+Placement.Corresponds {A B : Type} (G : Placement.Graph A) (H : Placement.Graph B) (e : A ≃ B) : Prop
+Placement.push_at {A B : Type} (e : A ≃ B) (D : Placement.Mask A) (i : A) : Placement.push e D (e i) = D i
+Placement.push_onto {A B : Type} (e : A ≃ B) (D : Placement.Mask B) : ∃ X, Placement.push e X = D
+Placement.count_push {A B : Type} [Fintype A] [Fintype B] (e : A ≃ B) (D : Placement.Mask A) :
+  Placement.count (Placement.push e D) = Placement.count D
+Placement.nbr_push {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B} {e : A ≃ B}
+  (a : Placement.Corresponds G H e) (F : Placement.Mask A) (i : A) :
+  Placement.nbr H (Placement.push e F) (e i) = Placement.nbr G F i
+Placement.hit_push {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B} {e : A ≃ B}
+  (a : Placement.Corresponds G H e) (D F : Placement.Mask A) :
+  Placement.hit H (Placement.push e D) (Placement.push e F) = Placement.hit G D F
+Placement.fort_push {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B} {e : A ≃ B}
+  (a : Placement.Corresponds G H e) (F : Placement.Mask A) : Placement.Fort H (Placement.push e F) ↔ Placement.Fort G F
+Placement.robust_push {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B} {e : A ≃ B}
+  (a : Placement.Corresponds G H e) (g : Placement.Simple G) (h : Placement.Simple H) (D : Placement.Mask A) (k : ℕ) :
+  Placement.Robust H (Placement.push e D) k ↔ Placement.Robust G D k
+Placement.restore {A B : Type} (e : A ≃ B) : Option (ℕ × Placement.Mask A) → Option (ℕ × Placement.Mask B)
+Placement.restore_correct {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B}
+  {e : A ≃ B} (a : Placement.Corresponds G H e) (g : Placement.Simple G) (h : Placement.Simple H) (k : ℕ)
+  (o : Option (ℕ × Placement.Mask A)) : Placement.Winning G k o → Placement.Winning H k (Placement.restore e o)
+Placement.named_tree_correct {B : Type} [Fintype B] {H : Placement.Graph B} {N : Placement.Net} (T : Placement.Tree N)
+  {e : N.V ≃ B} (a : Placement.Corresponds N.edge H e) (h : Placement.Simple H) (k : ℕ) :
+  Placement.Winning H k (Placement.restore e (Placement.solve T.build k))
+Placement.sumProp (f : Prop → ℕ) : ∑ p, f p = f True + f False
+Placement.sumBits (f : Placement.Bits → ℕ) :
+  ∑ b, f b = f (True, True) + f (True, False) + (f (False, True) + f (False, False))
+Placement.Three (n : ℕ) : Type
+Placement.fill {n : ℕ} (total : ℕ) (v : Placement.Three n) (b : Placement.Bits) : ℕ
+Placement.final_cell (f : Placement.Bits → ℕ) (n : ℕ) (h : ∑ b, f b = n) :
+  n - (f (True, False) + f (False, True) + f (False, False)) = f (True, True)
+Placement.two_truths (p : Prop) : p = True ∨ p = False
+Placement.on_bits {f g : Placement.Bits → ℕ} (tt : f (True, True) = g (True, True))
+  (tf : f (True, False) = g (True, False)) (ft : f (False, True) = g (False, True))
+  (ff : f (False, False) = g (False, False)) : f = g
+Placement.fill_values {n : ℕ} (m : ℕ) (v : Placement.Three n) :
+  Placement.fill m v (True, True) = m - (↑v.1 + ↑v.2.1 + ↑v.2.2) ∧
+    Placement.fill m v (True, False) = ↑v.1 ∧
+      Placement.fill m v (False, True) = ↑v.2.1 ∧ Placement.fill m v (False, False) = ↑v.2.2
+Placement.fill_exists {n total : ℕ} (f : Placement.Bits → ℕ) (h : ∑ b, f b = total) (le : total ≤ n) :
+  ∃ v, Placement.fill total v = f
+Placement.colorRange (p : ℕ) : Finset (Placement.Bits → ℕ)
+Placement.colorRange_eq (p : ℕ) : Placement.colorRange p = Placement.colors p
+Placement.makeGrid {p : ℕ} (n : Placement.Bits → ℕ) (q : Placement.Bits → Placement.Three p) (a : Placement.Cell) : ℕ
+Placement.grids (p : ℕ) (n : Placement.Bits → ℕ) : Finset (Placement.Cell → ℕ)
+Placement.grids_iff {n : Placement.Bits → ℕ} {p : ℕ} (h : n ∈ Placement.colors p) (M : Placement.Cell → ℕ) :
+  M ∈ Placement.grids p n ↔ Placement.rowSum M = n
+Placement.three_card (p : ℕ) : Fintype.card (Placement.Three p) = (p + 1) ^ 3
+Placement.grid_card (p : ℕ) : Fintype.card (Placement.Bits → Placement.Three p) = (p + 1) ^ 12
+Placement.color_bound (p : ℕ) : (Placement.colors p).card ≤ (p + 1) ^ 3
+Placement.grid_bound (p : ℕ) (n : Placement.Bits → ℕ) : (Placement.grids p n).card ≤ (p + 1) ^ 12
+Placement.split_budget {B : ℕ → Prop} (up : ∀ {i j : ℕ}, B i → i ≤ j → B j) (a k : ℕ) :
+  (∃ i, B i ∧ a + i ≤ k) ↔ a ≤ k ∧ B (k - a)
+Placement.head_mono {A : Type} [Fintype A] {G : Placement.Graph A} {D : Placement.Mask A} {y z i j : ℕ}
+  (h : Placement.headTest (Fintype.card A) (Placement.universal G) (Placement.stat G D) y z i) (le : i ≤ j) :
+  Placement.headTest (Fintype.card A) (Placement.universal G) (Placement.stat G D) y z j
+Placement.checkCell (t : Prop) (m : ℕ) (u : Prop) (r : Placement.Stat) (M : Placement.Cell → ℕ) (z c k : ℕ) : Prop
+Placement.checkCell_iff {A : Type} [Fintype A] (t : Prop) (G : Placement.Graph A) (D : Placement.Mask A)
+  (M : Placement.Cell → ℕ) (z c k : ℕ) :
+  Placement.checkCell t (Fintype.card A) (Placement.universal G) (Placement.stat G D) M z c k ↔
+    Placement.trial t (Fintype.card A) (Placement.universal G) (Placement.stat G D) M z c k (Placement.fx M)
+      (Placement.fy M)
+Placement.finiteSpider (t : Prop) (p m : ℕ) (u : Prop) (r : Placement.Stat) (n : Placement.Bits → ℕ) : Placement.Stat
+Placement.finiteSpider_eq {A : Type} [Fintype A] (t : Prop) (G : Placement.Graph A) (D : Placement.Mask A)
+  {n : Placement.Bits → ℕ} {p : ℕ} (h : n ∈ Placement.colors p) :
+  Placement.finiteSpider t p (Fintype.card A) (Placement.universal G) (Placement.stat G D) n =
+    Placement.sStat t (Fintype.card A) (Placement.universal G) (Placement.stat G D) n
+Placement.finiteSpider_placement {A : Type} [Fintype A] {I : Type} [Fintype I] (t : Prop) (G : Placement.Graph A)
+  (d : I → Placement.Bits) (D : Placement.Mask A) :
+  Placement.finiteSpider t (Fintype.card I) (Fintype.card A) (Placement.universal G) (Placement.stat G D)
+      (Placement.hist d) =
+    Placement.stat (Placement.spider t G) (Placement.wrap d D)
+Placement.Val : Type
+Placement.valLE (a : Placement.Val) (k : ℕ) : Prop
+Placement.lower : Placement.Val → Placement.Val → Placement.Val
+Placement.total : Placement.Val → Placement.Val → Placement.Val
+Placement.no_val {k : ℕ} : ¬Placement.valLE none k
+Placement.some_val {a k : ℕ} : Placement.valLE (some a) k ↔ a ≤ k
+Placement.lower_iff (a b : Placement.Val) (k : ℕ) :
+  Placement.valLE (Placement.lower a b) k ↔ Placement.valLE a k ∨ Placement.valLE b k
+Placement.total_iff (a b : Placement.Val) (k : ℕ) :
+  Placement.valLE (Placement.total a b) k ↔ ∃ i j, Placement.valLE a i ∧ Placement.valLE b j ∧ i + j ≤ k
+Placement.add_right (v : Placement.Val) (b k : ℕ) :
+  Placement.valLE (Placement.total v (some b)) k ↔ ∃ i, Placement.valLE v i ∧ i + b ≤ k
+Placement.add_left (v : Placement.Val) (a k : ℕ) :
+  Placement.valLE (Placement.total (some a) v) k ↔ ∃ i, Placement.valLE v i ∧ a + i ≤ k
+Placement.Row : Type
+Placement.Row.read (w : Placement.Row) : Placement.Stat
+Placement.row_one (w : Placement.Row) (k : ℕ) : w.read.q 1 k ↔ Placement.valLE w.one k
+Placement.row_two (w : Placement.Row) (k : ℕ) : w.read.q 2 k ↔ Placement.valLE w.many k
+Placement.read_ext {w : Placement.Row} {r : Placement.Stat} (size : w.d = r.d)
+  (kinds : ∀ (c k : ℕ), r.q c k → c = 1 ∨ c = 2) (one : ∀ (k : ℕ), Placement.valLE w.one k ↔ r.q 1 k)
+  (two : ∀ (k : ℕ), Placement.valLE w.many k ↔ r.q 2 k) : w.read = r
+Placement.Row.join (a b : Placement.Row) : Placement.Row
+Placement.Row.union (a b : Placement.Row) : Placement.Row
+Placement.join_read (a b : Placement.Row) : (a.join b).read = Placement.jStat a.read b.read
+Placement.row_kinds {a : Placement.Row} {c k : ℕ} (h : a.read.q c k) : c = 1 ∨ c = 2
+Placement.union_read (a b : Placement.Row) : (a.union b).read = Placement.uStat a.read b.read
+Placement.allow (p : Prop) (v : Placement.Val) : Placement.Val
+Placement.allow_iff (p : Prop) (v : Placement.Val) (k : ℕ) :
+  Placement.valLE (Placement.allow p v) k ↔ p ∧ Placement.valLE v k
+Placement.Row.byClass (w : Placement.Row) (z : ℕ) : Placement.Val
+Placement.byClass_iff (w : Placement.Row) (z k : ℕ) : Placement.valLE (w.byClass z) k ↔ w.read.q z k
+Placement.headVal (m : ℕ) (u : Prop) (w : Placement.Row) (y z : ℕ) : Placement.Val
+Placement.headVal_iff (m : ℕ) (u : Prop) (w : Placement.Row) (y z k : ℕ) :
+  Placement.valLE (Placement.headVal m u w y z) k ↔ Placement.headTest m u w.read y z k
+Placement.quoteVal (t : Prop) (m : ℕ) (u : Prop) (w : Placement.Row) (c : ℕ) (M : Placement.Cell → ℕ) (z : ℕ) :
+  Placement.Val
+Placement.quoteVal_iff (t : Prop) (m : ℕ) (u : Prop) (w : Placement.Row) (M : Placement.Cell → ℕ) (z c k : ℕ) :
+  Placement.valLE (Placement.quoteVal t m u w c M z) k ↔
+    Placement.trial t m u w.read M z c k (Placement.fx M) (Placement.fy M)
+Placement.bestOf {J : Type} (score : J → Placement.Val) : List J → Placement.Val
+Placement.bestOf_iff {J : Type} (score : J → Placement.Val) (k : ℕ) (xs : List J) :
+  Placement.valLE (Placement.bestOf score xs) k ↔ ∃ j ∈ xs, Placement.valLE (score j) k
+Placement.offers (p : ℕ) (n : Placement.Bits → ℕ) : List ((Placement.Cell → ℕ) × ℕ)
+Placement.sweep (t : Prop) (p m : ℕ) (u : Prop) (w : Placement.Row) (n : Placement.Bits → ℕ) (c : ℕ) : Placement.Val
+Placement.Row.sp (t : Prop) (p m : ℕ) (u : Prop) (w : Placement.Row) (n : Placement.Bits → ℕ) : Placement.Row
+Placement.offer_mem {p : ℕ} {n : Placement.Bits → ℕ} (h : n ∈ Placement.colors p) (M : Placement.Cell → ℕ) (z : ℕ) :
+  (M, z) ∈ Placement.offers p n ↔ Placement.rowSum M = n ∧ z ≤ 2
+Placement.sweep_iff (t : Prop) {p : ℕ} (m : ℕ) (u : Prop) (w : Placement.Row) {n : Placement.Bits → ℕ}
+  (h : n ∈ Placement.colors p) (c k : ℕ) :
+  Placement.valLE (Placement.sweep t p m u w n c) k ↔ (Placement.sStat t m u w.read n).q c k
+Placement.sStat_kinds {t u : Prop} {m : ℕ} {r : Placement.Stat} {n : Placement.Bits → ℕ} {c k : ℕ}
+  (h : (Placement.sStat t m u r n).q c k) : c = 1 ∨ c = 2
+Placement.spider_read (t : Prop) {p : ℕ} (m : ℕ) (u : Prop) (w : Placement.Row) {n : Placement.Bits → ℕ}
+  (h : n ∈ Placement.colors p) : (Placement.Row.sp t p m u w n).read = Placement.sStat t m u w.read n
+Placement.offers_bound (p : ℕ) (n : Placement.Bits → ℕ) : (Placement.offers p n).length ≤ (p + 1) ^ 12 * 3
+Placement.blocks (n : Placement.Bits → ℕ) : Type
+Placement.tint (n : Placement.Bits → ℕ) : Placement.blocks n → Placement.Bits
+Placement.blocks_total (n : Placement.Bits → ℕ) {p : ℕ} (h : ∑ i, n i = p) :
+  n (False, False) + n (True, False) + (n (False, True) + n (True, True)) = p
+Placement.labelEquiv (n : Placement.Bits → ℕ) {p : ℕ} (h : ∑ i, n i = p) : Placement.blocks n ≃ Fin p
+Placement.count_const (p : ℕ) (q : Prop) [Decidable q] : (Placement.count fun x => q) = if q then p else 0
+Placement.tint_count (n : Placement.Bits → ℕ) (b : Placement.Bits) :
+  Placement.hist (Placement.tint n) b =
+    ((if (False, False) = b then n (False, False) else 0) + if (True, False) = b then n (True, False) else 0) +
+      ((if (False, True) = b then n (False, True) else 0) + if (True, True) = b then n (True, True) else 0)
+Placement.tint_hist (n : Placement.Bits → ℕ) : Placement.hist (Placement.tint n) = n
+Placement.install (p : ℕ) (n : Placement.Bits → ℕ) : Fin p → Placement.Bits
+Placement.install_hist {p : ℕ} {n : Placement.Bits → ℕ} (h : n ∈ Placement.colors p) :
+  Placement.hist (Placement.install p n) = n
+Placement.val_identical {a b : Placement.Val} (h : ∀ (k : ℕ), Placement.valLE a k ↔ Placement.valLE b k) : a = b
+Placement.read_injective : Function.Injective Placement.Row.read
+Placement.liftVal {n : ℕ} (v : Option (Fin (n + 1))) : Placement.Val
+Placement.liftVal_iff {n : ℕ} (v : Option (Fin (n + 1))) (k : ℕ) :
+  Placement.valLE (Placement.liftVal v) k ↔ Placement.test v k
+Placement.fromKey {n : ℕ} (k : Placement.Key n) : Placement.Row
+Placement.fromKey_read {n : ℕ} (k : Placement.Key n) : (Placement.fromKey k).read = Placement.decode k
+Placement.Book {A : Type} [Fintype A] (G : Placement.Graph A) : Type
+Placement.Book.capacity {A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) :
+  T.keys.card ≤ (Fintype.card A + 1) * (3 * (Fintype.card A + 2))
+Placement.store {A J : Type} [Fintype A] (G : Placement.Graph A) (S : Finset J) (write : J → Placement.Row)
+  (back : J → Placement.Mask A) (sound : ∀ i ∈ S, (write i).read = Placement.stat G (back i))
+  (cover : ∀ (D : Placement.Mask A), ∃ i ∈ S, (write i).read = Placement.stat G D) : Placement.Book G
+Placement.baseBook {A : Type} [Fintype A] (G : Placement.Graph A) : Placement.Book G
+Placement.twoBooks {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B} (j : Prop)
+  (L : Placement.Book G) (R : Placement.Book H) (op : Placement.Row → Placement.Row → Placement.Row)
+  (opS : Placement.Stat → Placement.Stat → Placement.Stat)
+  (num : ∀ (a b : Placement.Row), (op a b).read = opS a.read b.read)
+  (law :
+    ∀ (D : Placement.Mask A) (E : Placement.Mask B),
+      Placement.stat (Placement.glue j G H) (Placement.pair D E) = opS (Placement.stat G D) (Placement.stat H E)) :
+  Placement.Book (Placement.glue j G H)
+Placement.joinBooks {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B} [Nonempty A]
+  [Nonempty B] (L : Placement.Book G) (R : Placement.Book H) : Placement.Book (Placement.glue True G H)
+Placement.unionBooks {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B}
+  (L : Placement.Book G) (R : Placement.Book H) : Placement.Book (Placement.glue False G H)
+Placement.spBook {A : Type} [Fintype A] {G : Placement.Graph A} (t : Prop) (p : ℕ) (T : Placement.Book G) :
+  Placement.Book (Placement.spider t G)
+Placement.Tree.program {N : Placement.Net} : Placement.Tree N → Placement.Book N.edge
+Placement.row_safe (r : Placement.Row) (k : ℕ) : ¬Placement.valLE r.one k ∧ ¬Placement.valLE r.many k ↔ r.read.safe k
+Placement.shortlist {A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) (k : ℕ) : Finset Placement.Row
+Placement.answer {A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) (k : ℕ) :
+  Option (ℕ × Placement.Mask A)
+Placement.offered {A : Type} [Fintype A] {G : Placement.Graph A} (g : Placement.Simple G) (T : Placement.Book G) {k : ℕ}
+  {D : Placement.Mask A} (h : Placement.Robust G D k) : ∃ r ∈ Placement.shortlist T k, r.d = Placement.count D
+Placement.answer_correct {A : Type} [Fintype A] {G : Placement.Graph A} (g : Placement.Simple G) (T : Placement.Book G)
+  (k : ℕ) : Placement.Winning G k (Placement.answer T k)
+Placement.program_correct {B : Type} [Fintype B] {H : Placement.Graph B} {N : Placement.Net} (T : Placement.Tree N)
+  {e : N.V ≃ B} (a : Placement.Corresponds N.edge H e) (h : Placement.Simple H) (k : ℕ) :
+  Placement.Winning H k (Placement.restore e (Placement.answer T.program k))
+Placement.program_join {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B} [Nonempty A]
+  [Nonempty B] (g : Placement.Simple G) (h : Placement.Simple H) (L : Placement.Book G) (R : Placement.Book H) (k : ℕ) :
+  Placement.Winning (Placement.glue True G H) k (Placement.answer (Placement.joinBooks L R) k)
+Placement.goodPair (a b : Placement.Row) (k : ℕ) : Prop
+Placement.join_filter (a b : Placement.Row) (k : ℕ) : (a.join b).read.safe k ↔ Placement.goodPair a b k
+Placement.factor_formula {A B : Type} [Fintype A] [Fintype B] [Nonempty A] [Nonempty B] {G : Placement.Graph A}
+  {H : Placement.Graph B} (g : Placement.Simple G) (h : Placement.Simple H) (L : Placement.Book G)
+  (R : Placement.Book H) (k d : ℕ) :
+  (∃ D, Placement.Robust (Placement.glue True G H) D k ∧ Placement.count D = d) ↔
+    ∃ a ∈ L.keys, ∃ b ∈ R.keys, a.d + b.d = d ∧ Placement.goodPair a b k
+Placement.order (N : Placement.Net) : ℕ
+Placement.order_combine (j : Prop) (L R : Placement.Net) :
+  Placement.order (Placement.combine j L R) = Placement.order L + Placement.order R
+Placement.order_attach (t : Prop) (p : ℕ) (H : Placement.Net) :
+  Placement.order (Placement.attachHead t p H) = p + (p + Placement.order H)
+Placement.Tree.nodes {N : Placement.Net} : Placement.Tree N → ℕ
+Placement.nodes_pair {x y a b : ℕ} (p : 0 < a) (q : 0 < b) (u : x + 1 ≤ 2 * max 1 a) (v : y + 1 ≤ 2 * max 1 b) :
+  x + y + 1 + 1 ≤ 2 * max 1 (a + b)
+Placement.nodes_head {p x n : ℕ} (hp : 2 ≤ p) (hx : x + 1 ≤ 2 * max 1 n) : x + 1 + 1 ≤ 2 * max 1 (p + (p + n))
+Placement.Tree.node_bound {N : Placement.Net} (T : Placement.Tree N) : T.nodes + 1 ≤ 2 * max 1 (Placement.order N)
+Placement.extend_pow {x i j : ℕ} (p : 0 < x) (h : i ≤ j) {c a : ℕ} (le : a ≤ c * x ^ i) : a ≤ c * x ^ j
+Placement.product_bound {a b c d x i j : ℕ} (l : a ≤ c * x ^ i) (r : b ≤ d * x ^ j) : a * b ≤ c * d * x ^ (i + j)
+Placement.sum_bound {a b c d x : ℕ} (l : a ≤ c * x) (r : b ≤ d * x) : a + b ≤ (c + d) * x
+Placement.cap_slots {n x : ℕ} (h : n + 2 ≤ x) : (n + 1) * (3 * (n + 2)) ≤ 3 * x ^ 2
+Placement.key_cap {N : Placement.Net} (T : Placement.Tree N) {x : ℕ} (h : Placement.order N + 2 ≤ x) :
+  T.program.keys.card ≤ 3 * x ^ 2
+Placement.pair_cap {L R : Placement.Net} (l : Placement.Tree L) (r : Placement.Tree R) {x : ℕ}
+  (h : Placement.order L + 2 ≤ x) (k : Placement.order R + 2 ≤ x) : (l.program.keys ×ˢ r.program.keys).card ≤ 9 * x ^ 4
+Placement.matrixPass (p : ℕ) (n : Placement.Bits → ℕ) : ℕ
+Placement.pass_cap {p x : ℕ} (n : Placement.Bits → ℕ) (h : p + 1 ≤ x) : Placement.matrixPass p n ≤ 8 * x ^ 12
+Placement.spiderPass {H : Placement.Net} (p : ℕ) (h : Placement.Tree H) : ℕ
+Placement.spider_cap {H : Placement.Net} (p : ℕ) (h : Placement.Tree H) {x : ℕ} (hp : p + 1 ≤ x)
+  (hh : Placement.order H + 2 ≤ x) : Placement.spiderPass p h ≤ 25 * x ^ 17
+Placement.Tree.visits {N : Placement.Net} : Placement.Tree N → ℕ
+Placement.Tree.localWork {N : Placement.Net} (T : Placement.Tree N) : ℕ
+Placement.Tree.aggregate {N : Placement.Net} : Placement.Tree N → ℕ
+Placement.push_limits {L R : Placement.Net} {j : Prop} {x : ℕ} (h : Placement.order (Placement.combine j L R) + 2 ≤ x) :
+  Placement.order L + 2 ≤ x ∧ Placement.order R + 2 ≤ x
+Placement.head_limits {H : Placement.Net} {p x : ℕ} {t : Prop}
+  (h : Placement.order (Placement.attachHead t p H) + 2 ≤ x) : p + 1 ≤ x ∧ Placement.order H + 2 ≤ x
+Placement.expand_pair {L R : Placement.Net} {j : Prop} (l : Placement.Tree L) (r : Placement.Tree R) {x : ℕ}
+  (h : Placement.order (Placement.combine j L R) + 2 ≤ x) : (l.program.keys ×ˢ r.program.keys).card ≤ 25 * x ^ 17
+Placement.visits_cap {N : Placement.Net} (T : Placement.Tree N) {x : ℕ} (h : Placement.order N + 2 ≤ x) :
+  T.visits ≤ 25 * x ^ 17
+Placement.node_cap {N : Placement.Net} (T : Placement.Tree N) {x : ℕ} (h : Placement.order N + 2 ≤ x) :
+  T.localWork ≤ 35 * x ^ 17
+Placement.combine_work {a b c m n x : ℕ} (pa : a ≤ m * x) (pb : b ≤ n * x) (pc : c ≤ x) : a + b + c ≤ (m + n + 1) * x
+Placement.whole_work {N : Placement.Net} (T : Placement.Tree N) {x : ℕ} (h : Placement.order N + 2 ≤ x) :
+  T.aggregate ≤ T.nodes * (35 * x ^ 17)
+Placement.edge_count_bound {n a : ℕ} (h : a + 1 ≤ 2 * max 1 n) : a ≤ 2 * (n + 2)
+Placement.finish_work {x a b : ℕ} (h : a ≤ 2 * x) (w : b ≤ a * (35 * x ^ 17)) : b ≤ 70 * x ^ 18
+Placement.work_bound {N : Placement.Net} (T : Placement.Tree N) : T.aggregate ≤ 70 * (Placement.order N + 2) ^ 18
+Placement.digit (a : ℕ) (b : Bool) : ℕ
+Placement.raw (a : ℕ) : List Bool → ℕ
+Placement.parse (n a : ℕ) : List Bool → ℕ
+Placement.wide (n a : ℕ) : List Bool → ℕ
+Placement.width (n : ℕ) : ℕ
+Placement.twice_le_digit (a : ℕ) (b : Bool) : 2 * a ≤ Placement.digit a b
+Placement.le_digit (a : ℕ) (b : Bool) : a ≤ Placement.digit a b
+Placement.le_raw (a : ℕ) (xs : List Bool) : a ≤ Placement.raw a xs
+Placement.parse_eq (n a : ℕ) (xs : List Bool) : Placement.parse n a xs = min n (Placement.raw a xs)
+Placement.parse_le (n a : ℕ) (xs : List Bool) : Placement.parse n a xs ≤ n
+Placement.double_bound {a n t : ℕ} (p : 0 < a) (h : n ≤ max 1 a * 2 ^ (t + 1)) (b : Bool) :
+  n ≤ max 1 (Placement.digit a b) * 2 ^ t
+Placement.wide_le (n a : ℕ) (xs : List Bool) (t : ℕ) (h : n ≤ max 1 a * 2 ^ t) : Placement.wide n a xs ≤ t
+Placement.fits_width (n : ℕ) : n + 2 < 2 ^ Placement.width n
+Placement.wide_bound (n : ℕ) (xs : List Bool) : Placement.wide n 0 xs ≤ Placement.width n
+Placement.digit_width {n a : ℕ} (h : a < n) (b : Bool) : Placement.digit a b < 2 ^ (Placement.width n + 1)
+Placement.solveBits {A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) (xs : List Bool) :
+  Option (ℕ × Placement.Mask A)
+Placement.parse_correct {A : Type} [Fintype A] {G : Placement.Graph A} [Nonempty A] (g : Placement.Simple G)
+  (T : Placement.Book G) (xs : List Bool) : Placement.Winning G (Placement.raw 0 xs) (Placement.solveBits T xs)
+Placement.solve_named_bits {B : Type} [Fintype B] {H : Placement.Graph B} {N : Placement.Net} [Nonempty N.V]
+  (T : Placement.Tree N) {e : N.V ≃ B} (a : Placement.Corresponds N.edge H e) (h : Placement.Simple H)
+  (xs : List Bool) : Placement.Winning H (Placement.raw 0 xs) (Placement.restore e (Placement.solveBits T.program xs))
+Placement.solve_join_bits {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B}
+  [Nonempty A] [Nonempty B] (g : Placement.Simple G) (h : Placement.Simple H) (L : Placement.Book G)
+  (R : Placement.Book H) (xs : List Bool) :
+  Placement.Winning (Placement.glue True G H) (Placement.raw 0 xs) (Placement.solveBits (Placement.joinBooks L R) xs)
+Placement.Fits (m : ℕ) (x : Placement.Val) : Prop
+Placement.fitted_cost {A : Type} [Fintype A] {G : Placement.Graph A} {r : Placement.Row} {D : Placement.Mask A}
+  (eq : r.read = Placement.stat G D) {c m : ℕ} {v : Placement.Val} (h : ∀ (i : ℕ), Placement.valLE v i ↔ r.read.q c i)
+  (cap : ∀ (F : Placement.Mask A), Placement.Fort G F → min 2 (Placement.count F) = c → Placement.hit G D F ≤ m) :
+  Placement.Fits m v
+Placement.stored_bounds {A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) (r : Placement.Row)
+  (h : r ∈ T.keys) : r.d ≤ Fintype.card A ∧ Placement.Fits 1 r.one ∧ Placement.Fits r.d r.many
+Placement.ind_small (p : Prop) : Placement.ind p ≤ 1
+Placement.cell_small (t : Prop) (x y z : ℕ) (a : Placement.Cell) : Placement.cellHit t x y z a ≤ 2
+Placement.arm_small (t : Prop) {p x : ℕ} (px : x ≤ p) (pp : 1 ≤ p) (b : Prop) : Placement.arm t x b ≤ p
+Placement.small_rest (t : Prop) {x y z p : ℕ} (lx : x ≤ p) (ly : y ≤ p) (pp : 1 ≤ p) (hz : z ≤ 2) (b : Placement.Bits) :
+  Placement.rest t x y b + z ≤ p + p + 2
+Placement.tally_charge {A : Type} [Fintype A] (d f : A → Placement.Bits) (t : Prop) (x y z : ℕ) :
+  Placement.weigh (Placement.tally d f) (Placement.cellHit t x y z) ≤ Fintype.card A * 2
+Placement.grid_quantities (t : Prop) {p : ℕ} {n : Placement.Bits → ℕ} {M : Placement.Cell → ℕ} (z : ℕ)
+  (c : n ∈ Placement.colors p) (g : M ∈ Placement.grids p n) :
+  (∀ (a : Placement.Cell), M a ≤ p) ∧
+    Placement.fx M ≤ p ∧
+      Placement.fy M ≤ p ∧ Placement.weigh M (Placement.cellHit t (Placement.fx M) (Placement.fy M) z) ≤ p * 2
+Placement.Tree.slots {N : Placement.Net} (T : Placement.Tree N) : ℕ
+Placement.slot_cap {N : Placement.Net} (T : Placement.Tree N) : T.slots ≤ 6 * (Placement.order N + 2) ^ 3
+Placement.pword {n t : ℕ} (p : 0 < t) : (n + 2) ^ t < 2 ^ (Placement.width n * t)
+Placement.address_bill {n s : ℕ} (h : s ≤ 6 * (n + 2) ^ 3) : s < 2 ^ (Placement.width n * 6)
+Placement.address_width {N : Placement.Net} (T : Placement.Tree N) :
+  T.slots < 2 ^ (Placement.width (Placement.order N) * 6)
+Placement.Tree.bitCharge {N : Placement.Net} (T : Placement.Tree N) (xs : List Bool) : ℕ
+Placement.charge_step {a b w M : ℕ} (l : a ≤ w) (r : b ≤ M) : a * w + b * w ^ 2 ≤ (1 + M) * w ^ 2
+Placement.time_cap {N : Placement.Net} (T : Placement.Tree N) (xs : List Bool) :
+  T.bitCharge xs ≤ xs.length + (1 + 70 * (Placement.order N + 2) ^ 18) * Placement.width (Placement.order N) ^ 2
+Placement.Tree.spaceCharge {N : Placement.Net} (T : Placement.Tree N) : ℕ
+Placement.space_cap {N : Placement.Net} (T : Placement.Tree N) :
+  T.spaceCharge ≤ 7 * (Placement.order N + 2) ^ 3 * Placement.width (Placement.order N)
+Placement.Tree.tapeCharge {N : Placement.Net} (T : Placement.Tree N) (xs : List Bool) : ℕ
+Placement.tape_steps {x b : ℕ} (h : b ≤ 70 * x ^ 18) : b * x ^ 3 ≤ 70 * x ^ 21
+Placement.tape_cap {N : Placement.Net} (T : Placement.Tree N) (xs : List Bool) :
+  T.tapeCharge xs ≤ xs.length + (1 + 70 * (Placement.order N + 2) ^ 21) * Placement.width (Placement.order N) ^ 2
+Placement.named_solution {N : Placement.Net} {B : Type} [Fintype B] [Nonempty N.V] {H : Placement.Graph B}
+  (T : Placement.Tree N) {e : N.V ≃ B} (a : Placement.Corresponds N.edge H e) (h : Placement.Simple H)
+  (xs : List Bool) :
+  Placement.Winning H (Placement.raw 0 xs) (Placement.restore e (Placement.solveBits T.program xs)) ∧
+    T.bitCharge xs ≤ xs.length + (1 + 70 * (Placement.order N + 2) ^ 18) * Placement.width (Placement.order N) ^ 2 ∧
+      T.spaceCharge ≤ 7 * (Placement.order N + 2) ^ 3 * Placement.width (Placement.order N) ∧
+        T.tapeCharge xs ≤ xs.length + (1 + 70 * (Placement.order N + 2) ^ 21) * Placement.width (Placement.order N) ^ 2
+Placement.min_assoc_val (a b c : Placement.Val) :
+  Placement.lower (Placement.lower a b) c = Placement.lower a (Placement.lower b c)
+Placement.streamMin {J : Type} (f : J → Placement.Val) (a : Placement.Val) (xs : List J) : Placement.Val
+Placement.stream_invariant {J : Type} (f : J → Placement.Val) (a : Placement.Val) (xs : List J) :
+  Placement.streamMin f a xs = Placement.lower a (Placement.bestOf f xs)
+Placement.stream_equiv {J : Type} (f : J → Placement.Val) (xs ys : List J) (ok : ∀ (j : J), j ∈ xs ↔ j ∈ ys) :
+  Placement.streamMin f none xs = Placement.bestOf f ys
+Placement.Offer : Type
+Placement.stream_sweep (t : Prop) {p : ℕ} (m : ℕ) (u : Prop) (w : Placement.Row) {n : Placement.Bits → ℕ}
+  (h : n ∈ Placement.colors p) (c : ℕ) (xs : List Placement.Offer)
+  (ok : ∀ (M : Placement.Cell → ℕ) (z : ℕ), (M, z) ∈ xs ↔ Placement.rowSum M = n ∧ z ≤ 2) :
+  Placement.streamMin (fun a => Placement.quoteVal t m u w c a.1 a.2) none xs = Placement.sweep t p m u w n c
+Placement.fill_injective {p : ℕ} (m : ℕ) : Function.Injective (Placement.fill m)
+Placement.makeGrid_injective {p : ℕ} (n : Placement.Bits → ℕ) : Function.Injective (Placement.makeGrid n)
+Placement.gaps {A : Type} [Fintype A] (G : Placement.Graph A) (i : A) : Finset A
+Placement.centers {A : Type} [Fintype A] (G : Placement.Graph A) : Finset A
+Placement.scan_head {A : Type} [Fintype A] (G : Placement.Graph A) :
+  (Placement.centers G).Nonempty ↔ Placement.universal G
+Placement.scan_pairs (A : Type) [Fintype A] : (Finset.univ ×ˢ Finset.univ).card = Fintype.card A ^ 2
+Placement.field : Placement.Val → ℕ
+Placement.field_injective : Function.Injective Placement.field
+Placement.field_bound {m : ℕ} {v : Placement.Val} (h : Placement.Fits m v) : Placement.field v < m + 2
+Placement.group_lt {i j m r : ℕ} (hi : i < r) (hj : j < m) : i * m + j < r * m
+Placement.no_alias {i j u v m : ℕ} (hj : j < m) (hv : v < m) (h : i * m + j = u * m + v) : i = u ∧ j = v
+Placement.address (n : ℕ) (r : Placement.Row) : ℕ
+Placement.row_widths {A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) {r : Placement.Row}
+  (h : r ∈ T.keys) : r.d < Fintype.card A + 1 ∧ Placement.field r.one < 3 ∧ Placement.field r.many < Fintype.card A + 2
+Placement.slot_available {A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) {r : Placement.Row}
+  (h : r ∈ T.keys) : Placement.address (Fintype.card A) r < (Fintype.card A + 1) * (3 * (Fintype.card A + 2))
+Placement.joint_address {A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) {r s : Placement.Row}
+  (hr : r ∈ T.keys) (hs : s ∈ T.keys)
+  (eq : Placement.address (Fintype.card A) r = Placement.address (Fintype.card A) s) : r = s
+Placement.stored_take {A J : Type} [Fintype A] (G : Placement.Graph A) (S : Finset J) (write : J → Placement.Row)
+  (back : J → Placement.Mask A) (s : ∀ i ∈ S, (write i).read = Placement.stat G (back i))
+  (c : ∀ (D : Placement.Mask A), ∃ i ∈ S, (write i).read = Placement.stat G D) {r : Placement.Row}
+  (h : r ∈ (Placement.store G S write back s c).keys) :
+  ∃ i ∈ S, write i = r ∧ (Placement.store G S write back s c).back r = back i
+Placement.binary_pointer {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B} (j : Prop)
+  (L : Placement.Book G) (R : Placement.Book H) (op : Placement.Row → Placement.Row → Placement.Row)
+  (opS : Placement.Stat → Placement.Stat → Placement.Stat)
+  (num : ∀ (a b : Placement.Row), (op a b).read = opS a.read b.read)
+  (law :
+    ∀ (D : Placement.Mask A) (E : Placement.Mask B),
+      Placement.stat (Placement.glue j G H) (Placement.pair D E) = opS (Placement.stat G D) (Placement.stat H E))
+  {r : Placement.Row} (h : r ∈ (Placement.twoBooks j L R op opS num law).keys) :
+  ∃ a ∈ L.keys,
+    ∃ b ∈ R.keys, op a b = r ∧ (Placement.twoBooks j L R op opS num law).back r = Placement.pair (L.back a) (R.back b)
+Placement.spider_pointer {A : Type} [Fintype A] {G : Placement.Graph A} (t : Prop) (p : ℕ) (T : Placement.Book G)
+  {r : Placement.Row} (h : r ∈ (Placement.spBook t p T).keys) :
+  ∃ n ∈ Placement.colors p,
+    ∃ a ∈ T.keys,
+      Placement.Row.sp t p (Fintype.card A) (Placement.universal G) a n = r ∧
+        (Placement.spBook t p T).back r = Placement.wrap (Placement.install p n) (T.back a)
+Placement.answer_pointer {A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) (k : ℕ) {d : ℕ}
+  {D : Placement.Mask A} (h : Placement.answer T k = some (d, D)) : ∃ r ∈ T.keys, r.d = d ∧ T.back r = D
+Placement.root_pointer {A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) (xs : List Bool) {d : ℕ}
+  {D : Placement.Mask A} (h : Placement.solveBits T xs = some (d, D)) : ∃ r ∈ T.keys, r.d = d ∧ T.back r = D
+Placement.Tree.recorded {N : Placement.Net} : Placement.Tree N → Placement.Row → Placement.Mask N.V → Prop
+Placement.unit_decision (D : Placement.Mask Unit) : D () ↔ Placement.count D = 1
+Placement.trace_exists {N : Placement.Net} (T : Placement.Tree N) (a : Placement.Row) (ha : a ∈ T.program.keys) :
+  T.recorded a (T.program.back a)
+Placement.linear_size {v n : ℕ} (p : v + 1 ≤ 2 * max 1 n) : v + n ≤ 3 * (n + 2)
+Placement.readback_size {N : Placement.Net} (T : Placement.Tree N) :
+  T.nodes + Placement.order N ≤ 3 * (Placement.order N + 2)
+Placement.recover_answer {N : Placement.Net} {B : Type} (T : Placement.Tree N) (e : N.V ≃ B) (xs : List Bool) {d : ℕ}
+  {D : Placement.Mask B} (ok : Placement.restore e (Placement.solveBits T.program xs) = some (d, D)) :
+  ∃ r ∈ T.program.keys, r.d = d ∧ T.recorded r (T.program.back r) ∧ D = Placement.push e (T.program.back r)
+Placement.writePairs {A : Type} (src : Placement.Graph A) : List (A × A) → Placement.Graph A × ℕ
+Placement.pairs_spec {A : Type} (src : Placement.Graph A) (l : List (A × A)) :
+  (Placement.writePairs src l).2 = l.length ∧ ∀ (i j : A), (Placement.writePairs src l).1 i j ↔ (i, j) ∈ l ∧ src i j
+Placement.materialize {A : Type} [Fintype A] (src : Placement.Graph A) : Placement.Graph A × ℕ
+Placement.materialize_eq {A : Type} [Fintype A] (src : Placement.Graph A) :
+  Placement.materialize src = (src, Fintype.card A ^ 2)
+Placement.allNear {A : Type} (g : Placement.Graph A) (i : A) : List A → Prop × ℕ
+Placement.near_spec {A : Type} (g : Placement.Graph A) (i : A) (l : List A) :
+  Placement.allNear g i l = (∀ j ∈ l, j ≠ i → g j i, l.length)
+Placement.someCenter {A : Type} [Fintype A] (g : Placement.Graph A) : List A → Prop × ℕ
+Placement.center_spec {A : Type} [Fintype A] (g : Placement.Graph A) (l : List A) :
+  Placement.someCenter g l = (∃ i ∈ l, ∀ (j : A), j ≠ i → g j i, l.length * (Fintype.card A + 1))
+Placement.scanArray {A : Type} [Fintype A] (g : Placement.Graph A) : Prop × ℕ
+Placement.array_spec {A : Type} [Fintype A] (g : Placement.Graph A) :
+  Placement.scanArray g = (Placement.universal g, Fintype.card A * (Fintype.card A + 1))
+Placement.Tree.matrix {N : Placement.Net} : Placement.Tree N → Placement.Graph N.V × ℕ
+Placement.matrix_ok {N : Placement.Net} (T : Placement.Tree N) : T.matrix = (N.edge, Placement.order N ^ 2)
+Placement.Tree.centerPass {N : Placement.Net} (T : Placement.Tree N) : Prop × ℕ
+Placement.center_ok {N : Placement.Net} (T : Placement.Tree N) :
+  T.centerPass = (Placement.universal N.edge, Placement.order N * (Placement.order N + 1))
+Placement.slotCount (m : ℕ) : ℕ
+Placement.reserveCells (m : ℕ) : ℕ
+Placement.reserve_cap {m x : ℕ} (h : m + 2 ≤ x) : Placement.reserveCells m ≤ 5 * x ^ 2
+Placement.access_safe {N : Placement.Net} (T : Placement.Tree N) {r : Placement.Row} (hr : r ∈ T.program.keys) :
+  Placement.address (Placement.order N) r < Placement.slotCount (Placement.order N) ∧
+    ∀ s ∈ T.program.keys, Placement.address (Placement.order N) r = Placement.address (Placement.order N) s → r = s
+Placement.Tree.allocation {N : Placement.Net} (_T : Placement.Tree N) : ℕ
+Placement.Tree.arena {N : Placement.Net} : Placement.Tree N → ℕ
+Placement.arena_sum {N : Placement.Net} (T : Placement.Tree N) {x : ℕ} (h : Placement.order N + 2 ≤ x) :
+  T.arena ≤ T.nodes * (5 * x ^ 2)
+Placement.arena_cap {N : Placement.Net} (T : Placement.Tree N) : T.arena ≤ 10 * (Placement.order N + 2) ^ 3
+Placement.Tree.prep {N : Placement.Net} (T : Placement.Tree N) : ℕ
+Placement.prep_cap {N : Placement.Net} (T : Placement.Tree N) : T.prep ≤ 10 * (Placement.order N + 2) ^ 2
+Placement.Tree.bill {N : Placement.Net} (T : Placement.Tree N) : ℕ
+Placement.Tree.buildVisits {N : Placement.Net} : Placement.Tree N → ℕ
+Placement.prep_steps {N : Placement.Net} (T : Placement.Tree N) : T.bill ≤ T.localWork
+Placement.pass_bound {N : Placement.Net} (T : Placement.Tree N) : T.buildVisits ≤ T.aggregate
+Placement.SweepLoop (A : Type) [Fintype A] : Type 1
+Placement.sweep_sum_succ {n : ℕ} (f : Fin (n + 1) → ℕ) : ∑ i, f i = f 0 + ∑ i, f i.succ
+Placement.sweepCounter (n : ℕ) : Placement.SweepLoop (Fin n)
+Placement.SweepLoop.nest {A B : Type} [Fintype A] [Fintype B] (l : Placement.SweepLoop A) (r : Placement.SweepLoop B) :
+  Placement.SweepLoop (A × B)
+Placement.SweepLoop.rename {A B : Type} [Fintype A] [Fintype B] (l : Placement.SweepLoop A) (e : A ≃ B) :
+  Placement.SweepLoop B
+Placement.tripleCounter (p : ℕ) : Placement.SweepLoop (Placement.Three p)
+Placement.sweepRows (A : Type) : A × A × A × A ≃ (Placement.Bits → A)
+Placement.matrixCounter (p : ℕ) : Placement.SweepLoop (Placement.Bits → Placement.Three p)
+Placement.sweepMass {p : ℕ} (v : Placement.Three p) : ℕ
+Placement.sweepFits {p : ℕ} (n : Placement.Bits → ℕ) (q : Placement.Bits → Placement.Three p) : Bool
+Placement.sweep_row {p : ℕ} (n : Placement.Bits → ℕ) (q : Placement.Bits → Placement.Three p) (a : Placement.Bits) :
+  Placement.rowSum (Placement.makeGrid n q) a = n a ↔ Placement.sweepMass (q a) ≤ n a
+Placement.sweep_fits_iff {p : ℕ} (n : Placement.Bits → ℕ) (q : Placement.Bits → Placement.Three p) :
+  Placement.sweepFits n q = true ↔ Placement.rowSum (Placement.makeGrid n q) = n
+Placement.sweepDomain (p : ℕ) (n : Placement.Bits → ℕ) : Finset (Placement.Bits → Placement.Three p)
+Placement.sweep_image (p : ℕ) (n : Placement.Bits → ℕ) :
+  Finset.image (Placement.makeGrid n) (Placement.sweepDomain p n) = Placement.grids p n
+Placement.sweep_domain_card (p : ℕ) (n : Placement.Bits → ℕ) :
+  (Placement.sweepDomain p n).card = (Placement.grids p n).card
+Placement.sweep_generator (p : ℕ) (n : Placement.Bits → ℕ) (M : Placement.Cell → ℕ) (z : ℕ) :
+  (M, z) ∈ Placement.offers p n ↔ ∃ q, Placement.sweepFits n q = true ∧ Placement.makeGrid n q = M ∧ z < 3
+Placement.sweep_offer_count (p : ℕ) (n : Placement.Bits → ℕ) :
+  (Placement.offers p n).length = (Placement.sweepDomain p n).card * 3
+Placement.SweepAcc : Type
+Placement.SweepScore : Type
+Placement.SweepAcc.readMin (s : Placement.SweepAcc) (b : Bool) : Placement.Val
+Placement.sweepClass (b : Bool) : ℕ
+Placement.sweepUpdate (f : Placement.SweepScore) (M : Placement.Cell → ℕ) (s : Placement.SweepAcc) (z : Fin 3) :
+  Placement.SweepAcc
+Placement.sweepInspect {p : ℕ} (f : Placement.SweepScore) (n : Placement.Bits → ℕ) (s : Placement.SweepAcc)
+  (q : Placement.Bits → Placement.Three p) : Placement.SweepAcc
+Placement.sweepStart : Placement.SweepAcc
+Placement.sweepRun (f : Placement.SweepScore) (p : ℕ) (n : Placement.Bits → ℕ) : Placement.SweepAcc
+Placement.meterSweep (t : Prop) (p m : ℕ) (u : Prop) (w : Placement.Row) (n : Placement.Bits → ℕ) : Placement.Row × ℕ
+Placement.sweep_reject {p : ℕ} (f : Placement.SweepScore) (n : Placement.Bits → ℕ) (s : Placement.SweepAcc)
+  (q : Placement.Bits → Placement.Three p) (bad : Placement.rowSum (Placement.makeGrid n q) ≠ n) :
+  Placement.sweepInspect f n s q = { one := s.one, many := s.many, visits := s.visits + 1 }
+Placement.sweep_accept {p : ℕ} (f : Placement.SweepScore) (n : Placement.Bits → ℕ) (s : Placement.SweepAcc)
+  (q : Placement.Bits → Placement.Three p) (good : Placement.rowSum (Placement.makeGrid n q) = n) :
+  Placement.sweepInspect f n s q =
+    (Placement.sweepCounter 3).run (Placement.sweepUpdate f (Placement.makeGrid n q))
+      { one := s.one, many := s.many, visits := s.visits + 1 }
+Placement.sweep_inspect_cost {p : ℕ} (f : Placement.SweepScore) (n : Placement.Bits → ℕ) (s : Placement.SweepAcc)
+  (q : Placement.Bits → Placement.Three p) :
+  (Placement.sweepInspect f n s q).visits = s.visits + (1 + if Placement.sweepFits n q = true then 6 else 0)
+Placement.sweep_run_cost (f : Placement.SweepScore) (p : ℕ) (n : Placement.Bits → ℕ) :
+  (Placement.sweepRun f p n).visits = Placement.matrixPass p n
+Placement.sweep_update_hit (f : Placement.SweepScore) (M : Placement.Cell → ℕ) (b : Bool) (k : ℕ)
+  (s : Placement.SweepAcc) (z : Fin 3) :
+  Placement.valLE ((Placement.sweepUpdate f M s z).readMin b) k ↔
+    Placement.valLE (s.readMin b) k ∨ Placement.valLE (f (Placement.sweepClass b) M ↑z) k
+Placement.sweep_inspect_hit {p : ℕ} (f : Placement.SweepScore) (n : Placement.Bits → ℕ) (b : Bool) (k : ℕ)
+  (s : Placement.SweepAcc) (q : Placement.Bits → Placement.Three p) :
+  Placement.valLE ((Placement.sweepInspect f n s q).readMin b) k ↔
+    Placement.valLE (s.readMin b) k ∨
+      Placement.sweepFits n q = true ∧ ∃ z, Placement.valLE (f (Placement.sweepClass b) (Placement.makeGrid n q) ↑z) k
+Placement.sweep_run_min (f : Placement.SweepScore) (p : ℕ) (n : Placement.Bits → ℕ) (b : Bool) :
+  (Placement.sweepRun f p n).readMin b =
+    Placement.bestOf (fun a => f (Placement.sweepClass b) a.1 a.2) (Placement.offers p n)
+Placement.meterSweep_eq (t : Prop) (p m : ℕ) (u : Prop) (w : Placement.Row) (n : Placement.Bits → ℕ) :
+  Placement.meterSweep t p m u w n = (Placement.Row.sp t p m u w n, Placement.matrixPass p n)
+Placement.MeterState (K J : Type) : Type
+Placement.meterEmpty {J K : Type} : Placement.MeterState K J
+Placement.meterStep {J K : Type} [DecidableEq K] (write : J → K) (cost : J → ℕ) (s : Placement.MeterState K J) (i : J) :
+  Placement.MeterState K J
+Placement.meterRun {J K : Type} [DecidableEq K] (write : J → K) (cost : J → ℕ) (xs : List J) : Placement.MeterState K J
+Placement.meter_miss {J K : Type} [DecidableEq K] (write : J → K) (cost : J → ℕ) (xs : List J)
+  (s : Placement.MeterState K J) (r : K) (miss : ¬∃ i ∈ xs, write i = r) :
+  (List.foldl (Placement.meterStep write cost) s xs).ptr r = s.ptr r
+Placement.meter_hit {J K : Type} [DecidableEq K] (write : J → K) (cost : J → ℕ) (xs : List J)
+  (s : Placement.MeterState K J) (r : K) (hit : ∃ i ∈ xs, write i = r) :
+  ∃ i ∈ xs, write i = r ∧ (List.foldl (Placement.meterStep write cost) s xs).ptr r = some i
+Placement.meter_realize {J K : Type} [DecidableEq K] (S : Finset J) (write : J → K) (cost : J → ℕ) (P : K → J → Prop)
+  (take : ∀ r ∈ Finset.image write S, ∃ i ∈ S, write i = r ∧ P r i) :
+  ∃ xs,
+    xs.Nodup ∧
+      xs.toFinset = S ∧
+        ∀ r ∈ Finset.image write S, ∃ i ∈ S, write i = r ∧ (Placement.meterRun write cost xs).ptr r = some i ∧ P r i
+Placement.meter_fold_sum {J K : Type} [DecidableEq K] (write : J → K) (cost : J → ℕ) (xs : List J)
+  (s : Placement.MeterState K J) (nd : xs.Nodup) :
+  (List.foldl (Placement.meterStep write cost) s xs).ticks = s.ticks + ∑ i ∈ xs.toFinset, cost i
+Placement.meter_cells {J K : Type} [DecidableEq K] (write : J → K) (cost : J → ℕ) (xs : List J) (r : K) :
+  (r ∈ Finset.image write xs.toFinset ↔ ∃ i, (Placement.meterRun write cost xs).ptr r = some i) ∧
+    ∀ (i : J), (Placement.meterRun write cost xs).ptr r = some i → i ∈ xs ∧ write i = r
+Placement.meter_simulate {J A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G)
+  (write : J → Placement.Row) (cost : J → ℕ) (r : Placement.Row) (hr : r ∈ T.keys) (xs : List J)
+  (inside : ∀ i ∈ xs, write i ∈ T.keys) (s : Placement.MeterState Placement.Row J) (u : Placement.MeterState ℕ J)
+  (same : s.ptr r = u.ptr (Placement.address (Fintype.card A) r)) :
+  (List.foldl (Placement.meterStep write cost) s xs).ptr r =
+    (List.foldl (Placement.meterStep (Placement.address (Fintype.card A) ∘ write) cost) u xs).ptr
+      (Placement.address (Fintype.card A) r)
+Placement.MeterLive {J A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) (write : J → Placement.Row)
+  (cost : J → ℕ) (ys : List J) : Prop
+Placement.meter_live {J A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) (write : J → Placement.Row)
+  (cost : J → ℕ) (ys : List J) (inside : ∀ i ∈ ys, write i ∈ T.keys) : Placement.MeterLive T write cost ys
+Placement.meterBack {J A : Type} (back : J → Placement.Mask A) (s : Placement.MeterState Placement.Row J)
+  (r : Placement.Row) : Placement.Mask A
+Placement.meterBook {J A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) (S : Finset J)
+  (write : J → Placement.Row) (back : J → Placement.Mask A) (cost : J → ℕ) (keys : T.keys = Finset.image write S)
+  (sound : ∀ i ∈ S, (write i).read = Placement.stat G (back i)) (xs : List J) (all : xs.toFinset = S) : Placement.Book G
+Placement.meter_book {J A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) (S : Finset J)
+  (write : J → Placement.Row) (back : J → Placement.Mask A) (cost : J → ℕ) (keys : T.keys = Finset.image write S)
+  (sound : ∀ i ∈ S, (write i).read = Placement.stat G (back i)) (xs : List J) (all : xs.toFinset = S) :
+  ∃ U, U.keys = T.keys ∧ U.back = Placement.meterBack back (Placement.meterRun write cost xs)
+Placement.meter_sum {J K : Type} [DecidableEq K] (S : Finset J) (write : J → K) (cost : J → ℕ) (xs : List J)
+  (nd : xs.Nodup) (all : xs.toFinset = S) : (Placement.meterRun write cost xs).ticks = ∑ i ∈ S, cost i
+Placement.MeterPass {J A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) (S : Finset J)
+  (write : J → Placement.Row) (back : J → Placement.Mask A) (cost : J → ℕ) (xs : List J) : Prop
+Placement.meter_pass {J A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) (S : Finset J)
+  (write : J → Placement.Row) (back : J → Placement.Mask A) (cost : J → ℕ) (keys : T.keys = Finset.image write S)
+  (sound : ∀ i ∈ S, (write i).read = Placement.stat G (back i)) (xs : List J) (nd : xs.Nodup) (all : xs.toFinset = S) :
+  Placement.MeterPass T S write back cost xs
+Placement.Metered {J A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) (S : Finset J)
+  (write : J → Placement.Row) (back : J → Placement.Mask A) (cost : J → ℕ) : Prop
+Placement.Metered.execute {J A : Type} [Fintype A] {G : Placement.Graph A} {T : Placement.Book G} {S : Finset J}
+  {write : J → Placement.Row} {back : J → Placement.Mask A} {cost : J → ℕ} (m : Placement.Metered T S write back cost) :
+  ∃ xs,
+    xs.Nodup ∧
+      xs.toFinset = S ∧
+        Placement.MeterPass T S write back cost xs ∧
+          ∀ r ∈ T.keys,
+            ∃ i ∈ S,
+              write i = r ∧
+                (Placement.meterRun (Placement.address (Fintype.card A) ∘ write) cost xs).ptr
+                      (Placement.address (Fintype.card A) r) =
+                    some i ∧
+                  T.back r = back i
+Placement.metered_of_keys {J A : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) (S : Finset J)
+  (write : J → Placement.Row) (back : J → Placement.Mask A) (cost : J → ℕ) (keys : T.keys = Finset.image write S)
+  (take : ∀ r ∈ T.keys, ∃ i ∈ S, write i = r ∧ T.back r = back i)
+  (sound : ∀ i ∈ S, (write i).read = Placement.stat G (back i)) : Placement.Metered T S write back cost
+Placement.metered_store {J A : Type} [Fintype A] (G : Placement.Graph A) (S : Finset J) (write : J → Placement.Row)
+  (back : J → Placement.Mask A) (sound : ∀ i ∈ S, (write i).read = Placement.stat G (back i))
+  (cover : ∀ (D : Placement.Mask A), ∃ i ∈ S, (write i).read = Placement.stat G D) (cost : J → ℕ) :
+  Placement.Metered (Placement.store G S write back sound cover) S write back cost
+Placement.metered_base {A : Type} [Fintype A] (G : Placement.Graph A) (cost : Placement.Mask A → ℕ) :
+  Placement.Metered (Placement.baseBook G) Finset.univ (fun D => Placement.fromKey (Placement.encode G D)) id cost
+Placement.metered_binary {A B : Type} [Fintype A] [Fintype B] {G : Placement.Graph A} {H : Placement.Graph B} (j : Prop)
+  (L : Placement.Book G) (R : Placement.Book H) (op : Placement.Row → Placement.Row → Placement.Row)
+  (opS : Placement.Stat → Placement.Stat → Placement.Stat)
+  (num : ∀ (a b : Placement.Row), (op a b).read = opS a.read b.read)
+  (law :
+    ∀ (D : Placement.Mask A) (E : Placement.Mask B),
+      Placement.stat (Placement.glue j G H) (Placement.pair D E) = opS (Placement.stat G D) (Placement.stat H E))
+  (cost : Placement.Row × Placement.Row → ℕ) :
+  Placement.Metered (Placement.twoBooks j L R op opS num law) (L.keys ×ˢ R.keys) (fun q => op q.1 q.2)
+    (fun q => Placement.pair (L.back q.1) (R.back q.2)) cost
+Placement.metered_spider {A : Type} [Fintype A] {G : Placement.Graph A} (t : Prop) (p : ℕ) (T : Placement.Book G)
+  (cost : (Placement.Bits → ℕ) × Placement.Row → ℕ) :
+  Placement.Metered (Placement.spBook t p T) (Placement.colorRange p ×ˢ T.keys)
+    (fun q => Placement.Row.sp t p (Fintype.card A) (Placement.universal G) q.2 q.1)
+    (fun q => Placement.wrap (Placement.install p q.1) (T.back q.2)) cost
+Placement.overLimit (k : ℕ) : Placement.Val → Prop
+Placement.overLimit_iff (k : ℕ) (v : Placement.Val) : Placement.overLimit k v ↔ ¬Placement.valLE v k
+Placement.rootSafe (k : ℕ) (r : Placement.Row) : Prop
+Placement.rootSafe_iff (k : ℕ) (r : Placement.Row) :
+  Placement.rootSafe k r ↔ ¬Placement.valLE r.one k ∧ ¬Placement.valLE r.many k
+Placement.RootScan (k : ℕ) : Option Placement.Row → List Placement.Row → Option Placement.Row → ℕ → Prop
+Placement.scan_hold {k : ℕ} (q : Placement.Row) (xs : List Placement.Row)
+  (lo : ∀ x ∈ xs, Placement.rootSafe k x → q.d ≤ x.d) : Placement.RootScan k (some q) xs (some q) xs.length
+Placement.scan_fail {k : ℕ} (xs : List Placement.Row) (bad : ∀ x ∈ xs, ¬Placement.rootSafe k x) :
+  Placement.RootScan k none xs none xs.length
+Placement.scan_goal {k : ℕ} (q : Placement.Row) (good : Placement.rootSafe k q) (xs : List Placement.Row) (mem : q ∈ xs)
+  (lo : ∀ x ∈ xs, Placement.rootSafe k x → q.d ≤ x.d) (a : Option Placement.Row)
+  (acc : ∀ (y : Placement.Row), a = some y → q.d ≤ y.d) : Placement.RootScan k a xs (some q) xs.length
+Placement.RootSlot {N : Placement.Net} (T : Placement.Tree N) (a : Placement.Row) : Prop
+Placement.root_slot {N : Placement.Net} {T : Placement.Tree N} {a : Placement.Row} (h : a ∈ T.program.keys) :
+  Placement.RootSlot T a
+Placement.PairWrites {p : ℕ} {A : Type} (n : Placement.Bits → ℕ) (D : Placement.Mask (Placement.SV (Fin p) A)) :
+  ℕ → ℕ → Prop
+Placement.pair_writes {p : ℕ} {A : Type} (n : Placement.Bits → ℕ) (D : Placement.Mask A) (i : ℕ) (hi : i ≤ p) :
+  Placement.PairWrites n (Placement.wrap (Placement.install p n) D) i (i + i)
+Placement.RootRead {N : Placement.Net} (T : Placement.Tree N) : Placement.Row → Placement.Mask N.V → ℕ → ℕ → ℕ → Prop
+Placement.root_frames {a b g h : ℕ} (u : a ≤ g) (v : b ≤ h) : max a b + 1 ≤ g + h + 1
+Placement.root_read {N : Placement.Net} (T : Placement.Tree N) (a : Placement.Row) (D : Placement.Mask N.V)
+  (ha : a ∈ T.program.keys) (tr : T.recorded a D) :
+  ∃ f, Placement.RootRead T a D T.nodes (Placement.order N) f ∧ f ≤ T.nodes
+Placement.RootParse (n : ℕ) : ℕ → List Bool → ℕ → ℕ → ℕ → Prop
+Placement.root_parse (n a : ℕ) (xs : List Bool) :
+  ∃ t ≤ xs.length, Placement.RootParse n a xs (Placement.parse n a xs) t (Placement.wide n a xs)
+Placement.RootFinish {N : Placement.Net} (T : Placement.Tree N) (ys : List Placement.Row) :
+  ℕ → Option (ℕ × Placement.Mask N.V) → ℕ → Prop
+Placement.RootRunList {N : Placement.Net} (T : Placement.Tree N) (xs : List Bool) (ys : List Placement.Row)
+  (out : Option (ℕ × Placement.Mask N.V)) (c : ℕ) : Prop
+Placement.RootRun {N : Placement.Net} (T : Placement.Tree N) (xs : List Bool) (out : Option (ℕ × Placement.Mask N.V))
+  (c : ℕ) : Prop
+Placement.root_finish {N : Placement.Net} (T : Placement.Tree N) (ys : List Placement.Row)
+  (mem : ∀ (r : Placement.Row), r ∈ ys ↔ r ∈ T.program.keys) (a : ℕ) (ha : a < Placement.order N) :
+  ∃ c, Placement.RootFinish T ys a (Placement.answer T.program a) c ∧ c ≤ 1 + ys.length + (T.nodes + Placement.order N)
+Placement.root_meter_list {N : Placement.Net} (T : Placement.Tree N) (xs : List Bool) (ys : List Placement.Row)
+  (mem : ∀ (r : Placement.Row), r ∈ ys ↔ r ∈ T.program.keys) (len : ys.length = T.program.keys.card) :
+  ∃ c,
+    Placement.RootRunList T xs ys (Placement.solveBits T.program xs) c ∧
+      c ≤ 1 + T.program.keys.card + (T.nodes + Placement.order N)
+Placement.root_meter {N : Placement.Net} (T : Placement.Tree N) (xs : List Bool) :
+  ∃ c,
+    Placement.RootRun T xs (Placement.solveBits T.program xs) c ∧
+      c ≤ 1 + T.program.keys.card + (T.nodes + Placement.order N)
+Placement.root_space {N : Placement.Net} (T : Placement.Tree N) :
+  1 + T.nodes + Placement.order N ≤ 1 + 3 * (Placement.order N + 2)
+Placement.inScan (k : ℕ) (a : Option Placement.Row) (ys : List Placement.Row) (r : Placement.Row) : Prop
+Placement.scanBest (P : Placement.Row → Prop) : Option Placement.Row → Prop
+Placement.scan_transfer {P Q : Placement.Row → Prop} {a : Option Placement.Row} (h : Placement.scanBest P a)
+  (sub : ∀ (r : Placement.Row), P r → Q r) (dom : ∀ (y : Placement.Row), Q y → ∃ x, P x ∧ x.d ≤ y.d) :
+  Placement.scanBest Q a
+Placement.scan_step {k : ℕ} {x : Placement.Row} {a b out : Option Placement.Row} {ys : List Placement.Row}
+  (h : Placement.scanBest (Placement.inScan k b ys) out)
+  (valid : ∀ (r : Placement.Row), b = some r → Placement.inScan k a (x :: ys) r)
+  (old : ∀ (r : Placement.Row), a = some r → ∃ y, b = some y ∧ y.d ≤ r.d)
+  (new : Placement.rootSafe k x → ∃ y, b = some y ∧ y.d ≤ x.d) : Placement.scanBest (Placement.inScan k a (x :: ys)) out
+Placement.scan_base (k : ℕ) (a : Option Placement.Row) : Placement.scanBest (Placement.inScan k a []) a
+Placement.scan_correct {k : ℕ} {a out : Option Placement.Row} {ys : List Placement.Row} {c : ℕ}
+  (s : Placement.RootScan k a ys out c) : Placement.scanBest (Placement.inScan k a ys) out ∧ c = ys.length
+Placement.pair_count {p : ℕ} {A : Type} {n : Placement.Bits → ℕ} {D : Placement.Mask (Placement.SV (Fin p) A)} {i w : ℕ}
+  (h : Placement.PairWrites n D i w) : w = i + i
+Placement.read_correct {N : Placement.Net} {T : Placement.Tree N} {a : Placement.Row} {D : Placement.Mask N.V}
+  {g i f : ℕ} (h : Placement.RootRead T a D g i f) :
+  a ∈ T.program.keys ∧ T.recorded a D ∧ g = T.nodes ∧ i = Placement.order N ∧ f ≤ T.nodes
+Placement.root_memory {N : Placement.Net} {T : Placement.Tree N} {a : Placement.Row} {D : Placement.Mask N.V}
+  {g i f : ℕ} (h : Placement.RootRead T a D g i f) : 1 + f + i ≤ 1 + 3 * (Placement.order N + 2)
+Placement.root_cost {N : Placement.Net} {T : Placement.Tree N} {xs : List Bool} {out : Option (ℕ × Placement.Mask N.V)}
+  {c : ℕ} (run : Placement.RootRun T xs out c) : c ≤ 1 + T.program.keys.card + (T.nodes + Placement.order N)
+Placement.root_roster {k : ℕ} {N : Placement.Net} {T : Placement.Tree N} {ys : List Placement.Row}
+  (mem : ∀ (r : Placement.Row), r ∈ ys ↔ r ∈ T.program.keys) (r : Placement.Row) :
+  Placement.inScan k none ys r ↔ r ∈ Placement.shortlist T.program k
+Placement.root_no_winner {k : ℕ} {N : Placement.Net} {T : Placement.Tree N} {ys : List Placement.Row} {c : ℕ}
+  (mem : ∀ (r : Placement.Row), r ∈ ys ↔ r ∈ T.program.keys) (s : Placement.RootScan k none ys none c) :
+  Placement.Winning N.edge k none
+Placement.root_winner {k : ℕ} {N : Placement.Net} {T : Placement.Tree N} {ys : List Placement.Row} {c : ℕ}
+  {r : Placement.Row} (mem : ∀ (r : Placement.Row), r ∈ ys ↔ r ∈ T.program.keys)
+  (s : Placement.RootScan k none ys (some r) c) : Placement.Winning N.edge k (some (r.d, T.program.back r))
+Placement.root_small {n a k : ℕ} (lt : a < n) (eq : a = min n k) : a = k
+Placement.root_winning {N : Placement.Net} [Nonempty N.V] {T : Placement.Tree N} {xs : List Bool}
+  {out : Option (ℕ × Placement.Mask N.V)} {c : ℕ} (run : Placement.RootRun T xs out c) :
+  Placement.Winning N.edge (Placement.raw 0 xs) out
+Placement.Filled {A J : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) (S : Finset J)
+  (step : J → Placement.Row × ℕ) (back : J → Placement.Mask A) (v : ℕ) : Prop
+Placement.filled_of {A J : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) (S : Finset J)
+  (f : J → Placement.Row) (b : J → Placement.Mask A) (c : J → ℕ) (h : Placement.Metered T S f b c) :
+  Placement.Filled T S (fun j => (f j, c j)) b (∑ i ∈ S, c i)
+Placement.filled_one {A J : Type} [Fintype A] {G : Placement.Graph A} (T : Placement.Book G) (S : Finset J)
+  (f : J → Placement.Row) (b : J → Placement.Mask A) (h : Placement.Metered T S f b fun x => 1) :
+  Placement.Filled T S (fun j => (f j, 1)) b S.card
+Placement.base_fill {A : Type} [Fintype A] (g : Placement.Graph A) :
+  Placement.Filled (Placement.baseBook g) Finset.univ (fun D => (Placement.fromKey (Placement.encode g D), 1)) id
+    (2 ^ Fintype.card A)
+Placement.Tree.binaryPass {L R : Placement.Net} (l : Placement.Tree L) (r : Placement.Tree R) (j : Prop)
+  (T : Placement.Book (Placement.glue j L.edge R.edge)) (op : Placement.Row → Placement.Row → Placement.Row) (v : ℕ) :
+  Prop
+Placement.Tree.spPass {H : Placement.Net} (h : Placement.Tree H) (t : Prop) (p v : ℕ) : Prop
+Placement.sp_pass {H : Placement.Net} (h : Placement.Tree H) (t : Prop) (p : ℕ) :
+  h.spPass t p (Placement.spiderPass p h)
+Placement.Tree.post {N : Placement.Net} : Placement.Tree N → ℕ → ℕ → Prop
+Placement.postorder {N : Placement.Net} (T : Placement.Tree N) : T.post T.buildVisits T.arena
+Placement.Execution {N : Placement.Net} {B : Type} (T : Placement.Tree N) (e : N.V ≃ B) (bits : List Bool)
+  (out : Option (ℕ × Placement.Mask B)) (time space : ℕ) : Prop
+Placement.linear_up {x : ℕ} (h : 1 ≤ x) (t : ℕ) (ht : 1 ≤ t) : x ≤ x ^ t
+Placement.root_visits {N : Placement.Net} (T : Placement.Tree N) {c : ℕ}
+  (h : c ≤ 1 + T.program.keys.card + (T.nodes + Placement.order N)) : c ≤ 7 * (Placement.order N + 2) ^ 18
+Placement.allocated {N : Placement.Net} (T : Placement.Tree N) :
+  T.arena + (1 + T.nodes + Placement.order N) ≤ 14 * (Placement.order N + 2) ^ 3
+Placement.metered_solution {N : Placement.Net} {B : Type} [Fintype B] [Nonempty N.V] {H : Placement.Graph B}
+  (T : Placement.Tree N) {e : N.V ≃ B} (a : Placement.Corresponds N.edge H e) (h : Placement.Simple H)
+  (bits : List Bool) :
+  ∃ out time space,
+    Placement.Execution T e bits out time space ∧
+      Placement.Winning H (Placement.raw 0 bits) out ∧
+        time ≤ bits.length + (1 + 77 * (Placement.order N + 2) ^ 18) * Placement.width (Placement.order N) ^ 2 ∧
+          space ≤ 14 * (Placement.order N + 2) ^ 3 * Placement.width (Placement.order N)
+Placement.filled_count {A J : Type} [Fintype A] {G : Placement.Graph A} {T : Placement.Book G} {S : Finset J}
+  {step : J → Placement.Row × ℕ} {b : J → Placement.Mask A} {v : ℕ} (h : Placement.Filled T S step b v) :
+  v = ∑ i ∈ S, (step i).2
+Placement.bin_count {L R : Placement.Net} {l : Placement.Tree L} {r : Placement.Tree R} {j : Prop}
+  {T : Placement.Book (Placement.glue j L.edge R.edge)} {op : Placement.Row → Placement.Row → Placement.Row} {v : ℕ}
+  (h : l.binaryPass r j T op v) : v = (l.program.keys ×ˢ r.program.keys).card
+Placement.sp_count {H : Placement.Net} {h : Placement.Tree H} {t : Prop} {p v : ℕ} (a : h.spPass t p v) :
+  v = Placement.spiderPass p h
+Placement.post_exact {N : Placement.Net} {T : Placement.Tree N} {v s : ℕ} (p : T.post v s) :
+  v = T.buildVisits ∧ s = T.arena
+Placement.execution_correct {N : Placement.Net} [Nonempty N.V] {B : Type} [Fintype B] {H : Placement.Graph B}
+  {T : Placement.Tree N} {e : N.V ≃ B} (a : Placement.Corresponds N.edge H e) (h : Placement.Simple H)
+  {bits : List Bool} {out : Option (ℕ × Placement.Mask B)} {time space : ℕ}
+  (r : Placement.Execution T e bits out time space) :
+  Placement.Winning H (Placement.raw 0 bits) out ∧
+    time ≤ bits.length + (1 + 77 * (Placement.order N + 2) ^ 18) * Placement.width (Placement.order N) ^ 2 ∧
+      space ≤ 14 * (Placement.order N + 2) ^ 3 * Placement.width (Placement.order N)
+Placement.JoinClaim : Prop
+Placement.TreeClaim : Prop
+Placement.EveryRun : Prop
+Placement.join_claim : Placement.JoinClaim
+Placement.tree_claim : Placement.TreeClaim
+Placement.every_run : Placement.EveryRun
+'Placement.ind' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.ind_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.ind_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_subtype' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_inter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.hist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.weigh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.hist_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.hist_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.hist_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.hist_weigh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.hist_realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.rowSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.hist_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.hist_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.on_row' depends on axioms: [Quot.sound]
+'Placement.hist_refine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Graph' does not depend on any axioms
+'Placement.Mask' does not depend on any axioms
+'Placement.Simple' does not depend on any axioms
+'Placement.Sub' does not depend on any axioms
+'Placement.drop' does not depend on any axioms
+'Placement.Lone' does not depend on any axioms
+'Placement.nbr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.touch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Adm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Fort' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Clears' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Robust' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.avoid_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.clear_avoids' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.no_fort_clears' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.touch_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.touch_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.hit_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.robust_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.hit_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.full_adm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.full_fort' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.robust_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.infeasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.stuck' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.finish_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.protected_rest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.same_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.any_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.arbitrary_forces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Stat' does not depend on any axioms
+'Placement.Stat.safe' does not depend on any axioms
+'Placement.Stat.eq_of' depends on axioms: [propext, Quot.sound]
+'Placement.stat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.class_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.query_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.query_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.safe_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.hit_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.test' does not depend on any axioms
+'Placement.code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.test_some' depends on axioms: [propext, Quot.sound]
+'Placement.test_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Key' does not depend on any axioms
+'Placement.decode' does not depend on any axioms
+'Placement.encode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.decode_encode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.key_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.allStats' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.mem_allStats' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.number_keys' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.noneM' does not depend on any axioms
+'Placement.fullM' does not depend on any axioms
+'Placement.pair' does not depend on any axioms
+'Placement.split_mask' depends on axioms: [Quot.sound]
+'Placement.glue' depends on axioms: [propext]
+'Placement.simple_glue' depends on axioms: [propext]
+'Placement.extOK' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.extHit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.ext_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.ext_hit_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.ext_hit_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.ext_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.nbr_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.adm_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.hit_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.zero_mask' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.give' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_give' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.left_nbr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.right_nbr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.glue_adm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.glue_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.give_yes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.give_no' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.ext_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.join_adm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.join_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.union_adm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.union_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.jStat' does not depend on any axioms
+'Placement.uStat' does not depend on any axioms
+'Placement.big_if_other_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.class_left' does not depend on any axioms
+'Placement.class_right' does not depend on any axioms
+'Placement.unpack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.both_big' depends on axioms: [propext, Quot.sound]
+'Placement.join_forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.join_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.join_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.join_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.join_stat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.union_forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.union_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.union_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.union_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.union_stat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.universal' does not depend on any axioms
+'Placement.oneChoice' does not depend on any axioms
+'Placement.headTest' does not depend on any axioms
+'Placement.lone_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.one_supply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.one_supply_universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.zero_supply_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.singleton_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.full_supply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.split_cap' depends on axioms: [propext, Quot.sound]
+'Placement.one_choice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.large_choice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.head_test_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Bits' does not depend on any axioms
+'Placement.SV' does not depend on any axioms
+'Placement.cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.spider' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.cross_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.simple_spider' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.wrap' does not depend on any axioms
+'Placement.unwrap' depends on axioms: [Quot.sound]
+'Placement.feet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.clique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_wrap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_off' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.arm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_arm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.foot_nbr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.clique_nbr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.head_nbr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Cell' does not depend on any axioms
+'Placement.rest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.cellOK' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.cellHit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.cap_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.cells_adm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.tally' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.cells_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.pairSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.fx' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.fy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.pairSize_hist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.fx_tally' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.fy_tally' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.trial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sStat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.wrapped_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.trial_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.trial_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.spider_stat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Table.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Table.capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.collect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.source' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.binaryTable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.unionTable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.joinTable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.in_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.colors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.actual_colors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.paint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.paint_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.spiderTable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Net' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.edgeless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.combine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.attachHead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree.build' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Winning' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.eligible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.solve_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.tree_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.join_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.infeasible_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.push' depends on axioms: [Quot.sound]
+'Placement.Corresponds' depends on axioms: [Quot.sound]
+'Placement.push_at' depends on axioms: [Quot.sound]
+'Placement.push_onto' depends on axioms: [Quot.sound]
+'Placement.count_push' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.nbr_push' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.hit_push' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.fort_push' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.robust_push' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.restore' depends on axioms: [Quot.sound]
+'Placement.restore_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.named_tree_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sumProp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sumBits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Three' does not depend on any axioms
+'Placement.fill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.final_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.two_truths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.on_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.fill_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.fill_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.colorRange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.colorRange_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.makeGrid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.grids' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.grids_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.three_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.grid_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.color_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.grid_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.split_budget' depends on axioms: [propext]
+'Placement.head_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.checkCell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.checkCell_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.finiteSpider' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.finiteSpider_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.finiteSpider_placement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Val' does not depend on any axioms
+'Placement.valLE' does not depend on any axioms
+'Placement.lower' does not depend on any axioms
+'Placement.total' depends on axioms: [propext]
+'Placement.no_val' does not depend on any axioms
+'Placement.some_val' does not depend on any axioms
+'Placement.lower_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.total_iff' depends on axioms: [propext]
+'Placement.add_right' depends on axioms: [propext]
+'Placement.add_left' depends on axioms: [propext]
+'Placement.Row' does not depend on any axioms
+'Placement.Row.read' does not depend on any axioms
+'Placement.row_one' depends on axioms: [propext]
+'Placement.row_two' depends on axioms: [propext]
+'Placement.read_ext' depends on axioms: [propext, Quot.sound]
+'Placement.Row.join' depends on axioms: [propext]
+'Placement.Row.union' depends on axioms: [propext]
+'Placement.join_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.row_kinds' does not depend on any axioms
+'Placement.union_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.allow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.allow_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Row.byClass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.byClass_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.headVal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.headVal_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.quoteVal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.quoteVal_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.bestOf' does not depend on any axioms
+'Placement.bestOf_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.offers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sweep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Row.sp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.offer_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sweep_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sStat_kinds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.spider_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.offers_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.blocks' does not depend on any axioms
+'Placement.tint' does not depend on any axioms
+'Placement.blocks_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.labelEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.count_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.tint_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.tint_hist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.install' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.install_hist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.val_identical' does not depend on any axioms
+'Placement.read_injective' depends on axioms: [propext]
+'Placement.liftVal' does not depend on any axioms
+'Placement.liftVal_iff' depends on axioms: [propext, Quot.sound]
+'Placement.fromKey' does not depend on any axioms
+'Placement.fromKey_read' depends on axioms: [propext, Quot.sound]
+'Placement.Book' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Book.capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.store' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.baseBook' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.twoBooks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.joinBooks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.unionBooks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.spBook' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree.program' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.row_safe' depends on axioms: [propext]
+'Placement.shortlist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.offered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.answer_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.program_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.program_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.goodPair' does not depend on any axioms
+'Placement.join_filter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.factor_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.order_combine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.order_attach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree.nodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.nodes_pair' depends on axioms: [propext, Quot.sound]
+'Placement.nodes_head' depends on axioms: [propext, Quot.sound]
+'Placement.Tree.node_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.extend_pow' depends on axioms: [propext]
+'Placement.product_bound' depends on axioms: [propext]
+'Placement.sum_bound' depends on axioms: [propext]
+'Placement.cap_slots' depends on axioms: [propext]
+'Placement.key_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.pair_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.matrixPass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.pass_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.spiderPass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.spider_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree.visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree.localWork' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree.aggregate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.push_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.head_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.expand_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.visits_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.node_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.combine_work' depends on axioms: [propext]
+'Placement.whole_work' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.edge_count_bound' depends on axioms: [propext, Quot.sound]
+'Placement.finish_work' depends on axioms: [propext]
+'Placement.work_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.digit' does not depend on any axioms
+'Placement.raw' does not depend on any axioms
+'Placement.parse' does not depend on any axioms
+'Placement.wide' does not depend on any axioms
+'Placement.width' does not depend on any axioms
+'Placement.twice_le_digit' does not depend on any axioms
+'Placement.le_digit' does not depend on any axioms
+'Placement.le_raw' does not depend on any axioms
+'Placement.parse_eq' depends on axioms: [propext]
+'Placement.parse_le' depends on axioms: [propext]
+'Placement.double_bound' depends on axioms: [propext]
+'Placement.wide_le' depends on axioms: [propext]
+'Placement.fits_width' depends on axioms: [propext]
+'Placement.wide_bound' depends on axioms: [propext]
+'Placement.digit_width' depends on axioms: [propext, Quot.sound]
+'Placement.solveBits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.parse_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.solve_named_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.solve_join_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Fits' does not depend on any axioms
+'Placement.fitted_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.stored_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.ind_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.cell_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.arm_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.small_rest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.tally_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.grid_quantities' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree.slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.slot_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.pword' depends on axioms: [propext]
+'Placement.address_bill' depends on axioms: [propext]
+'Placement.address_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree.bitCharge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.charge_step' depends on axioms: [propext]
+'Placement.time_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree.spaceCharge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.space_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree.tapeCharge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.tape_steps' depends on axioms: [propext]
+'Placement.tape_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.named_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.min_assoc_val' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.streamMin' does not depend on any axioms
+'Placement.stream_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.stream_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Offer' does not depend on any axioms
+'Placement.stream_sweep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.fill_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.makeGrid_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.gaps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.centers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.scan_head' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.scan_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.field' does not depend on any axioms
+'Placement.field_injective' does not depend on any axioms
+'Placement.field_bound' does not depend on any axioms
+'Placement.group_lt' does not depend on any axioms
+'Placement.no_alias' depends on axioms: [propext]
+'Placement.address' does not depend on any axioms
+'Placement.row_widths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.slot_available' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.joint_address' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.stored_take' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.binary_pointer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.spider_pointer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.answer_pointer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.root_pointer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree.recorded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.unit_decision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.trace_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.linear_size' depends on axioms: [propext, Quot.sound]
+'Placement.readback_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.recover_answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.writePairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.pairs_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.materialize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.materialize_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.allNear' does not depend on any axioms
+'Placement.near_spec' depends on axioms: [propext, Quot.sound]
+'Placement.someCenter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.center_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.scanArray' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.array_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree.matrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.matrix_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree.centerPass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.center_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.slotCount' does not depend on any axioms
+'Placement.reserveCells' depends on axioms: [propext]
+'Placement.reserve_cap' depends on axioms: [propext, Quot.sound]
+'Placement.access_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree.allocation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree.arena' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.arena_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.arena_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree.prep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.prep_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree.bill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree.buildVisits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.prep_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.pass_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.SweepLoop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sweep_sum_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sweepCounter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.SweepLoop.nest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.SweepLoop.rename' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.tripleCounter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sweepRows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.matrixCounter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sweepMass' does not depend on any axioms
+'Placement.sweepFits' does not depend on any axioms
+'Placement.sweep_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sweep_fits_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sweepDomain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sweep_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sweep_domain_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sweep_generator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sweep_offer_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.SweepAcc' does not depend on any axioms
+'Placement.SweepScore' does not depend on any axioms
+'Placement.SweepAcc.readMin' does not depend on any axioms
+'Placement.sweepClass' does not depend on any axioms
+'Placement.sweepUpdate' does not depend on any axioms
+'Placement.sweepInspect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sweepStart' does not depend on any axioms
+'Placement.sweepRun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.meterSweep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sweep_reject' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sweep_accept' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sweep_inspect_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sweep_run_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sweep_update_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sweep_inspect_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sweep_run_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.meterSweep_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.MeterState' does not depend on any axioms
+'Placement.meterEmpty' does not depend on any axioms
+'Placement.meterStep' does not depend on any axioms
+'Placement.meterRun' does not depend on any axioms
+'Placement.meter_miss' does not depend on any axioms
+'Placement.meter_hit' depends on axioms: [propext]
+'Placement.meter_realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.meter_fold_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.meter_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.meter_simulate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.MeterLive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.meter_live' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.meterBack' does not depend on any axioms
+'Placement.meterBook' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.meter_book' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.meter_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.MeterPass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.meter_pass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Metered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Metered.execute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.metered_of_keys' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.metered_store' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.metered_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.metered_binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.metered_spider' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.overLimit' does not depend on any axioms
+'Placement.overLimit_iff' does not depend on any axioms
+'Placement.rootSafe' does not depend on any axioms
+'Placement.rootSafe_iff' does not depend on any axioms
+'Placement.RootScan' does not depend on any axioms
+'Placement.scan_hold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.scan_fail' does not depend on any axioms
+'Placement.scan_goal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.RootSlot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.root_slot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.PairWrites' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.pair_writes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.RootRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.root_frames' depends on axioms: [propext]
+'Placement.root_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.RootParse' depends on axioms: [propext]
+'Placement.root_parse' depends on axioms: [propext, Quot.sound]
+'Placement.RootFinish' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.RootRunList' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.RootRun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.root_finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.root_meter_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.root_meter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.root_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.inScan' does not depend on any axioms
+'Placement.scanBest' does not depend on any axioms
+'Placement.scan_transfer' does not depend on any axioms
+'Placement.scan_step' depends on axioms: [propext]
+'Placement.scan_base' does not depend on any axioms
+'Placement.scan_correct' depends on axioms: [propext]
+'Placement.pair_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.read_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.root_memory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.root_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.root_roster' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.root_no_winner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.root_winner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.root_small' depends on axioms: [propext]
+'Placement.root_winning' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Filled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.filled_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.filled_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.base_fill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree.binaryPass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree.spPass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sp_pass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Tree.post' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.postorder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.Execution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.linear_up' depends on axioms: [propext]
+'Placement.root_visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.allocated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.metered_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.filled_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.bin_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.sp_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.post_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.execution_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.JoinClaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.TreeClaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.EveryRun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.join_claim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.tree_claim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.every_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+wall=1.69 user=1.33 sys=0.35 peak_KiB=1710760

@@ -1,0 +1,180 @@
+### compile-Counts
+wall=0.98 user=0.65 sys=0.32 peak_KiB=1692308
+### replay-Counts
+replaying Counts
+wall=2.57 user=0.54 sys=2.02 peak_KiB=1470360
+### compile-Forcing
+wall=0.89 user=0.56 sys=0.32 peak_KiB=1681100
+### replay-Forcing
+replaying Forcing
+wall=2.52 user=0.52 sys=1.98 peak_KiB=1470812
+### compile-AllOrders
+wall=0.86 user=0.55 sys=0.31 peak_KiB=1689656
+### replay-AllOrders
+replaying AllOrders
+wall=2.53 user=0.54 sys=1.97 peak_KiB=1470912
+### compile-Profile
+wall=0.93 user=0.59 sys=0.33 peak_KiB=1698700
+### replay-Profile
+replaying Profile
+wall=2.59 user=0.55 sys=2.02 peak_KiB=1471216
+### compile-Parts
+wall=1.03 user=0.70 sys=0.32 peak_KiB=1690264
+### replay-Parts
+replaying Parts
+wall=2.78 user=0.67 sys=2.09 peak_KiB=1470972
+### compile-Binary
+wall=1.08 user=0.74 sys=0.33 peak_KiB=1695072
+### replay-Binary
+replaying Binary
+wall=2.58 user=0.58 sys=1.99 peak_KiB=1471816
+### compile-Head
+wall=0.93 user=0.60 sys=0.32 peak_KiB=1686096
+### replay-Head
+replaying Head
+wall=2.55 user=0.57 sys=1.97 peak_KiB=1471352
+### compile-SpiderGraph
+wall=0.93 user=0.59 sys=0.33 peak_KiB=1686340
+### replay-SpiderGraph
+replaying SpiderGraph
+wall=2.74 user=0.62 sys=2.10 peak_KiB=1471032
+### compile-Cells
+wall=0.99 user=0.65 sys=0.33 peak_KiB=1696116
+### replay-Cells
+replaying Cells
+wall=2.73 user=0.64 sys=2.07 peak_KiB=1472220
+### compile-Tables
+wall=0.93 user=0.59 sys=0.33 peak_KiB=1694592
+### replay-Tables
+replaying Tables
+wall=2.60 user=0.49 sys=2.09 peak_KiB=1472500
+### compile-Tree
+wall=0.92 user=0.58 sys=0.34 peak_KiB=1694624
+### replay-Tree
+replaying Tree
+wall=2.82 user=0.61 sys=2.20 peak_KiB=1472604
+### compile-Relabel
+wall=0.82 user=0.52 sys=0.30 peak_KiB=1686012
+### replay-Relabel
+replaying Relabel
+wall=2.56 user=0.51 sys=2.04 peak_KiB=1472924
+### compile-Enumeration
+wall=0.93 user=0.59 sys=0.33 peak_KiB=1688736
+### replay-Enumeration
+replaying Enumeration
+wall=2.76 user=0.59 sys=2.16 peak_KiB=1473200
+### compile-FiniteTest
+wall=0.82 user=0.46 sys=0.35 peak_KiB=1683932
+### replay-FiniteTest
+replaying FiniteTest
+wall=2.78 user=0.61 sys=2.16 peak_KiB=1472916
+### compile-Numeric
+wall=1.09 user=0.74 sys=0.34 peak_KiB=1707296
+### replay-Numeric
+replaying Numeric
+wall=2.61 user=0.54 sys=2.05 peak_KiB=1473140
+### compile-Paint
+wall=0.83 user=0.51 sys=0.32 peak_KiB=1689676
+### replay-Paint
+replaying Paint
+wall=2.56 user=0.51 sys=2.03 peak_KiB=1475132
+### compile-Program
+wall=1.10 user=0.76 sys=0.33 peak_KiB=1705164
+### replay-Program
+replaying Program
+wall=2.63 user=0.54 sys=2.08 peak_KiB=1475280
+### compile-JoinFormula
+wall=0.81 user=0.48 sys=0.32 peak_KiB=1690144
+### replay-JoinFormula
+replaying JoinFormula
+wall=2.84 user=0.64 sys=2.19 peak_KiB=1475576
+### compile-Work
+wall=1.25 user=0.93 sys=0.31 peak_KiB=1705448
+### replay-Work
+replaying Work
+wall=2.60 user=0.57 sys=2.02 peak_KiB=1476328
+### compile-BitsInput
+wall=0.94 user=0.59 sys=0.35 peak_KiB=1694380
+### replay-BitsInput
+replaying BitsInput
+wall=2.69 user=0.58 sys=2.10 peak_KiB=1476608
+### compile-Bounds
+wall=0.83 user=0.50 sys=0.32 peak_KiB=1687256
+### replay-Bounds
+replaying Bounds
+wall=2.57 user=0.50 sys=2.05 peak_KiB=1476184
+### compile-Cost
+wall=0.86 user=0.54 sys=0.31 peak_KiB=1689716
+### replay-Cost
+replaying Cost
+wall=2.55 user=0.52 sys=2.01 peak_KiB=1476124
+### compile-Stream
+wall=0.81 user=0.50 sys=0.31 peak_KiB=1692396
+### replay-Stream
+replaying Stream
+wall=2.83 user=0.63 sys=2.20 peak_KiB=1476412
+### compile-Address
+wall=0.84 user=0.53 sys=0.31 peak_KiB=1690676
+### replay-Address
+replaying Address
+wall=2.55 user=0.54 sys=1.99 peak_KiB=1476492
+### compile-Pointers
+wall=0.89 user=0.57 sys=0.31 peak_KiB=1689736
+### replay-Pointers
+replaying Pointers
+wall=2.84 user=0.63 sys=2.20 peak_KiB=1476556
+### compile-Trace
+wall=0.92 user=0.57 sys=0.33 peak_KiB=1691852
+### replay-Trace
+replaying Trace
+wall=2.58 user=0.54 sys=2.02 peak_KiB=1477500
+### compile-MeterGraph
+wall=1.11 user=0.78 sys=0.33 peak_KiB=1699904
+### replay-MeterGraph
+replaying MeterGraph
+wall=2.58 user=0.54 sys=2.03 peak_KiB=1477832
+### compile-MeterSpace
+wall=0.98 user=0.63 sys=0.35 peak_KiB=1697320
+### replay-MeterSpace
+replaying MeterSpace
+wall=2.56 user=0.54 sys=2.00 peak_KiB=1478104
+### compile-MeterSweep
+wall=1.28 user=0.93 sys=0.34 peak_KiB=1717292
+### replay-MeterSweep
+replaying MeterSweep
+wall=2.59 user=0.53 sys=2.04 peak_KiB=1478120
+### compile-MeterTable
+wall=1.30 user=0.96 sys=0.34 peak_KiB=1714540
+### replay-MeterTable
+replaying MeterTable
+wall=2.58 user=0.55 sys=2.02 peak_KiB=1477612
+### compile-MeterRoot
+wall=1.53 user=1.20 sys=0.32 peak_KiB=1717888
+### replay-MeterRoot
+replaying MeterRoot
+wall=2.65 user=0.59 sys=2.05 peak_KiB=1478452
+### compile-MeterBuild
+wall=0.91 user=0.58 sys=0.32 peak_KiB=1698080
+### replay-MeterBuild
+replaying MeterBuild
+wall=2.58 user=0.55 sys=2.02 peak_KiB=1478988
+### compile-MeterSolve
+wall=0.89 user=0.54 sys=0.34 peak_KiB=1694720
+### replay-MeterSolve
+replaying MeterSolve
+wall=2.60 user=0.57 sys=2.01 peak_KiB=1480024
+### compile-MeterExact
+wall=0.82 user=0.50 sys=0.31 peak_KiB=1698580
+### replay-MeterExact
+replaying MeterExact
+wall=2.80 user=0.67 sys=2.12 peak_KiB=1480600
+### compile-Contract
+wall=0.75 user=0.41 sys=0.33 peak_KiB=1688064
+### replay-Contract
+replaying Contract
+wall=2.76 user=0.62 sys=2.13 peak_KiB=1480492
+### compile-Release
+wall=0.76 user=0.41 sys=0.33 peak_KiB=1684716
+### replay-Release
+replaying Release
+wall=2.56 user=0.55 sys=2.00 peak_KiB=1480308
