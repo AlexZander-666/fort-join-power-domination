@@ -1,0 +1,12 @@
+name = "fortjoin"
+version = "1.0.0"
+defaultTargets = ["FortJoin"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "0df444a360eaa60ab8c11dca51a86af692955474"
+
+[[lean_lib]]
+name = "FortJoin"
+roots = ["Address", "AllOrders", "Binary", "BitsInput", "Bounds", "Cells", "Contract", "Cost", "Counts", "Enumeration", "FiniteTest", "Forcing", "Head", "JoinFormula", "MeterBuild", "MeterExact", "MeterGraph", "MeterRoot", "MeterSolve", "MeterSpace", "MeterSweep", "MeterTable", "Numeric", "Paint", "Parts", "Pointers", "Profile", "Program", "Relabel", "Release", "SpiderGraph", "Stream", "Tables", "Trace", "Tree", "Work"]
