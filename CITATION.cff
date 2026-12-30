@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Please cite the accompanying paper and the software version used."
 title: "Fault-tolerant power domination on joins and P4-sparse graphs"
-version: "1.0.0"
+version: "1.0.1"
 type: software
 authors:
   - family-names: Zuo

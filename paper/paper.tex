@@ -112,6 +112,17 @@ operations are disjoint union, join and spider composition. In particular,
 at a spider the head contributes both a placement record and information
 about the graph itself.
 
+Stone derives an all-budget formula for joins and describes how to
+recover an optimal placement on a supplied \(P_4\)-sparse decomposition
+even when the budget is part of the input~\cite[Sections~2 and~4]{StoneJoin}.
+A later note~\cite{StoneFast} gives an \(O(nQ)\) word-operation bound
+for computing the profiles through demand \(Q\) and recovering a witness
+at a chosen feasible demand. Its Lean supplement treats numerical
+join conditions, selection and the movement of a scan pointer.
+Here we verify the link from graph propagation to joint placement
+records, recovery in the original labels and explicit time and space
+bounds for every execution in our abstract model.
+
 \paragraph{Results.}
 Theorem~\ref{thm:join} gives a factor formula for each feasible size
 on any join. In this statement a factor table may be expensive to build.
@@ -241,6 +252,19 @@ satisfy all three inequalities by Lemma~\ref{lem:fort} and
 that satisfy the inequalities. Their union has exactly the record
 in \eqref{eq:join}, hence is feasible and has size \(d+e\).
 \end{proof}
+
+To compare with Stone's formula~\cite[Eq.~(2)]{StoneJoin}, let
+\(g_t(A)\) be the minimum size of a placement in \(A\) meeting
+\(N_A[F]\) in at least \(t\) vertices for every fort \(F\) with
+\(|F|\ge 2\). This minimum is zero for \(t\le 0\) or if no such fort
+exists, and infinite if the demand is infeasible. Put \(q=k+1\).
+For fixed counts \(0\le d\le |V(A)|\) and \(0\le e\le |V(B)|\),
+a record \((d,a,b)\in\T(A)\) with \(b+e\ge q\) exists exactly when
+\(g_{q-e}(A)\le d\). Its placement witnesses this bound. Conversely,
+adding vertices to a minimum placement until it has size \(d\)
+preserves every required intersection. Applying the same argument
+to \(B\) and keeping \(d+e\ge q\) recovers precisely the feasible
+sizes in Theorem~\ref{thm:join}.
 
 One can form the two tables separately by enumerating placements and
 forts within each factor. Explicit witnesses cost at most \(m\) bits
@@ -560,5 +584,19 @@ L. A. Smith and I. V. Hicks.
 \emph{New computational approaches for the power dominating set
 problem: Set covering and the neighborhoods of zero forcing forts}.
 \href{https://doi.org/10.1002/net.22056}{Networks \textbf{79} (2022), 202--219}.
+
+\bibitem{StoneJoin}
+B. Stone.
+\emph{Exact all-budget fault-tolerant power domination of graph joins
+and \(P_4\)-sparse graphs}. Research note (2026).\\
+\href{https://github.com/blakestone-x/math/blob/bd6238bac4c51a06fd8c91b0a1a0931a888b1f1d/Graph-Theory/Digrazia-Lucci-Tolomei-All-Budget-Fault-Tolerant-Power-Domination-20261226/manuscript.md}{Commit \texttt{bd6238bac4c51a06fd8c91b0a1a0931a888b1f1d}}.
+
+\bibitem{StoneFast}
+B. Stone.
+\emph{Output-linear dynamic programming for all-budget fault-tolerant
+power domination on \(P_4\)-sparse graphs}. Research note (2026).\\
+\href{https://github.com/blakestone-x/math/blob/0c699770c3dc93bfdd73b24be15e05737e8ad7e9/Graph-Theory/Digrazia-Lucci-Tolomei-AllBudgetPowerDomination-OutputLinearProfileDP-20261229/manuscript.tex}{Commit \texttt{0c699770c3dc93bfdd73b24be15e05737e8ad7e9}}.
+\href{https://github.com/blakestone-x/math/blob/0c699770c3dc93bfdd73b24be15e05737e8ad7e9/Graph-Theory/Digrazia-Lucci-Tolomei-AllBudgetPowerDomination-OutputLinearProfileDP-20261229/lean/README.md}{Lean supplement}.
+
 \end{thebibliography}
 \end{document}
